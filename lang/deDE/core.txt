@@ -155,6 +155,7 @@ PW_COMING = Demnächst
 PW_CLICK_TALENT = Öffne deine Talente (N), um das nächste markiert zu sehen. Rechtsklick überspringt dieses Talent (für Punkte, die du woanders ausgegeben hast).
 CMD_skip = das nächste Talent im Plan überspringen; /@SLASH@ skip reset holt übersprungene zurück
 TALENT_MISSING = %s ist das Nächste in deinem Plan, aber der Talentbaum des Spiels zeigt es nicht. Rechtsklicke auf das nächste Talent (oder /@SLASH@ skip), um es zu überspringen.
+TALENT_SKIP_HINT = Du hast %s vorhin übersprungen, also macht der Plan mit %s weiter. Wenn diese Reihe noch gesperrt ist, tippe /@SLASH@ skip reset, um das Überspringen rückgängig zu machen.
 TALENT_SKIPPED = %s übersprungen. Als Nächstes: %s. Tippe /@SLASH@ skip reset, um es zurückzuholen.
 TALENT_SKIP_RESET = übersprungene Talente sind wieder im Plan.
 TALENT_SKIP_NONE = es gibt kein nächstes Talent zum Überspringen.

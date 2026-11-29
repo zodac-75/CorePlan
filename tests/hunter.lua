@@ -902,6 +902,51 @@ do
   bag[4] = nil
 end
 print("--- Okända globaler som lästes ---")
+-- Talent trees from the game in two parts (Beast Mastery + Marksmanship together, Survival
+-- alone), as one player's client gives them: the trees must still come out as three, and a
+-- skipped talent in the row above the next one gets a hint in chat.
+do
+  local nodes = {
+    [1] = { "Deadly Aspects", 1620, 2130, 5, 5 }, [2] = { "Lethal Attacks", 6220, 2130, 2, 5 },
+    [3] = { "Careful Aim", 6220, 2730, 0, 5 }, [4] = { "Hawk Eye", 5020, 2130, 0, 3 },
+    [5] = { "Deflection", 10280, 2130, 0, 5 }, [6] = { "Endurance Training", 2220, 2130, 3, 5 },
+  }
+  local oldCT, oldTr = rawget(_G, "C_ClassTalents"), rawget(_G, "C_Traits")
+  C_ClassTalents = { GetActiveConfigID = function() return 77 end }
+  C_Traits = {
+    GetConfigInfo = function() return { treeIDs = { 501, 502 } } end,
+    GetTreeNodes = function(tree) if tree == 501 then return { 1, 2, 3, 4, 6 } end return { 5 } end,
+    GetNodeInfo = function(_, id)
+      local n = nodes[id]
+      return { posX = n[2], posY = n[3], currentRank = n[4], maxRanks = n[5], entryIDs = { id } }
+    end,
+    GetEntryInfo = function(_, id) return { definitionID = id } end,
+    GetDefinitionInfo = function(id) return { overrideName = nodes[id][1], overrideIcon = 1 } end,
+  }
+  local savedTalents, skipKey = ns.talents, ns.PlanChoice()
+  ns.talents = { [41] = "Lethal Attacks 1/5", [42] = "Lethal Attacks 2/5", [43] = "Lethal Attacks 3/5",
+    [44] = "Lethal Attacks 4/5", [45] = "Lethal Attacks 5/5", [46] = "Careful Aim 1/5" }
+  local ok, err = pcall(function()
+    now = now + 1
+    local name, t = ns.NextTalent()
+    if name ~= "Lethal Attacks" then table.insert(errors, "talang: nästa blev " .. tostring(name) .. ", inte Lethal Attacks") end
+    if t and t.tab ~= 2 then table.insert(errors, "talang: Marksmanship-talang hamnade i träd " .. tostring(t.tab)) end
+    ns.db.talentSkip = { [skipKey] = { ["Lethal Attacks"] = true } }
+    local before = #chat
+    now = now + 1
+    name, t = ns.NextTalent()
+    local hint = false
+    for i = before + 1, #chat do if tostring(chat[i]):find("skip reset", 1, true) then hint = true end end
+    if name ~= "Careful Aim" or not hint then table.insert(errors, "talang: överhoppad Lethal Attacks gav ingen ledtråd (" .. tostring(name) .. ")") end
+    ns.SkipTalent("reset")
+    now = now + 1
+    if ns.NextTalent() ~= "Lethal Attacks" then table.insert(errors, "talang: skip reset hjälpte inte") end
+  end)
+  if not ok then table.insert(errors, "talang-test: " .. tostring(err)) end
+  ns.talents = savedTalents
+  C_ClassTalents, C_Traits = oldCT, oldTr
+  now = now + 1
+end
 local names = {}
 for k in pairs(missingGlobals) do table.insert(names, k) end
 table.sort(names); print(table.concat(names, ", "))

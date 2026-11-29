@@ -179,9 +179,8 @@ local function Create()
   f:Hide()
 
   local ev = CreateFrame("Frame")
-  for _, e in ipairs({ "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" }) do
-    pcall(ev.RegisterEvent, ev, e)
-  end
+  pcall(ev.RegisterEvent, ev, "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW")
+  pcall(ev.RegisterEvent, ev, "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE")
   ev:SetScript("OnEvent", function(_, event, spellID)
     if Secret(spellID) then return end
     if spellID and spellID == LanceId() then glowing = (event == "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW") end

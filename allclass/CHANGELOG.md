@@ -1,6 +1,9 @@
 # AllClassPlan 0.1.38
 
 - **Mage: Fingers of Frost icon.** While the proc is up, its icon sits on your screen with the charges and seconds left, flashes and pings once when it lands. Works without a target. Move it with Unlock UI, Ctrl+wheel to resize. Tick boxes in the settings (`/acp fof`, `/acp fofsound`).
+- **Priest: Divine Spirit** in the buff watcher (yourself, and mana users in your party), like Power Word: Fortitude.
+- **Talent plan:** some clients give the talent trees in two parts instead of three, which mixed up Beast Mastery and Marksmanship (the next talent said "Beast Mastery" for a Marksmanship talent). The trees now come out right either way.
+- **Talent plan:** if you skipped a talent in a row above the next one (right-click on the next talent), the addon now tells you in chat and how to undo it (`/acp skip reset`). `/acp talentui` lists your skipped talents.
 
 # AllClassPlan 0.1.37
 

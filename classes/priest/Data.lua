@@ -156,13 +156,15 @@ ns.STATS.weapon = { [4] = true, [10] = true, [15] = true, [19] = true }
 ns.BUFF_WATCH = {
   { spells = { "Power Word: Fortitude" }, buffs = { "Power Word: Fortitude", "Prayer of Fortitude" } },
   { spells = { "Inner Fire" }, buffs = { "Inner Fire" } },
+  { spells = { "Divine Spirit" }, buffs = { "Divine Spirit", "Prayer of Spirit", } },
   { spells = { "Shadowform" }, buffs = { "Shadowform" },
     only = function() return ns.PlanKey() == "shadow" end },
 }
 
--- Party buffs: Power Word: Fortitude on everyone in your party.
+-- Party buffs: Power Word: Fortitude on everyone in your party, Divine Spirit on mana users.
 ns.PARTY_BUFFS = {
   { spells = { "Power Word: Fortitude" }, buffs = { "Power Word: Fortitude", "Prayer of Fortitude" } },
+  { spells = { "Divine Spirit" }, buffs = { "Divine Spirit", "Prayer of Spirit", }, mana = true },
 }
 
 -- Merchant's Favor goals shown in the plan window.

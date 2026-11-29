@@ -159,6 +159,7 @@ local spells = {
   ["Mind Blast"] = { 8092, 1 }, ["Renew"] = { 139, 2 }, ["Inner Fire"] = { 588, 1 },
   ["Power Word: Fortitude"] = { 1243, 2 }, ["Penance"] = { 47540, 1 }, ["Vampiric Embrace"] = { 15286, 1 },
   ["Shadowform"] = { 15473, 1 }, ["Fade"] = { 586, 1 }, ["Lesser Heal"] = { 2050, 2 },
+  ["Divine Spirit"] = { 14752, 1 },
 }
 local byId = {}
 for n, d in pairs(spells) do byId[d[1]] = n end
@@ -833,6 +834,16 @@ do
   bag[4] = nil
 end
 print("--- Okända globaler som lästes ---")
+-- Divine Spirit: a trained spell in Forever, so the buff watcher reminds you of it.
+do
+  local okR = pcall(ns.RefreshBuffWatch)
+  local found = false
+  for i = 1, 12 do
+    local b = rawget(_G, "PriestPlanBuff" .. i)
+    if b and b.__shown and rawget(b, "spell") == "Divine Spirit" then found = true end
+  end
+  if not (okR and found) then table.insert(errors, "buff watcher: Divine Spirit saknas som påminnelse") end
+end
 local names = {}
 for k in pairs(missingGlobals) do table.insert(names, k) end
 table.sort(names); print(table.concat(names, ", "))

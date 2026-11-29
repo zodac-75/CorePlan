@@ -64,8 +64,10 @@ end
 local function TraitMap()
   local configID, _, treeIDs = ActiveConfig()
   if not configID then return nil end
-  -- One tree with all three side by side, or one tree each: both happen.
-  local separate = #treeIDs > 1
+  -- One tree with all three side by side, or one tree each: both happen. Some clients give
+  -- two (two specs in one, the third alone), so the game's split is only used when it has
+  -- exactly one tree per spec; otherwise the trees come from where the talents sit.
+  local separate = #treeIDs > 1 and #treeIDs == #(TREES or {})
   local list, xs, seenX = {}, {}, {}
   for treeIndex, treeID in ipairs(treeIDs) do
     local okN, nodes = pcall(C_Traits.GetTreeNodes, treeID)
@@ -168,16 +170,35 @@ local function Missing(name)
   return { tab = 1, tier = 0, rank = 0, missing = true }
 end
 
+local hinted = {}
+local function SkipHint(name, t, skipped, map)
+  if not skipped then return end
+  for _, s in ipairs(skipped) do
+    local st = map[s]
+    if st and st.tab == t.tab and (st.tier or 0) < (t.tier or 0) and (st.rank or 0) < (st.max or 0)
+      and not hinted[s .. ">" .. name] then
+      hinted[s .. ">" .. name] = true
+      ns.Print(ns.T("TALENT_SKIP_HINT", s, name))
+    end
+  end
+end
+
 -- Returns name, talent info, wanted rank; "done" when the plan is complete.
 function ns.NextTalent()
   local map = TalentMap()
   if not next(map) then return nil end
   local skip = Skipped()
+  local skippedSeen
   for lvl = 10, 60 do
     local entry = ns.talents[lvl]
     if entry then
       local name, want = entry:match("^(.-)%s+(%d+)/%d+$")
       want = tonumber(want)
+      if name and want and skip[name] then
+        -- A skipped talent in a row above the next one can keep that row closed: say so once.
+        skippedSeen = skippedSeen or {}
+        skippedSeen[#skippedSeen + 1] = name
+      end
       if name and want and not skip[name] then
         local t = map[name]
         if not t then
@@ -187,7 +208,10 @@ function ns.NextTalent()
           end
           return name, Missing(name), want
         end
-        if t.rank < want then return name, t, want end
+        if t.rank < want then
+          SkipHint(name, t, skippedSeen, map)
+          return name, t, want
+        end
       end
     end
   end
@@ -740,6 +764,9 @@ local function DebugTalentUI()
     local pn = entry and entry:match("^(.-)%s+%d+/%d+$")
     if pn and not planned[pn] then planned[pn] = true; if not map[pn] then missing[#missing + 1] = pn end end
   end
+  local sk = {}
+  for k in pairs(Skipped()) do sk[#sk + 1] = k end
+  ns.Print("skipped: " .. (#sk > 0 and table.concat(sk, ", ") or "none"))
   ns.Print("trees: " .. table.concat(TREES or {}, ", ") .. "  missing from the game: " ..
     (#missing > 0 and table.concat(missing, ", ") or "none"))
   local rows = {}
