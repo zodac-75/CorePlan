@@ -72,6 +72,52 @@ local function LanceGlow()
 end
 ns.FoFGlow = LanceGlow
 
+-- 5. The game's own aura messages: UNIT_AURA tells what was added and removed, and the
+-- combat log tells when an aura lands on you; either may still say it in combat.
+local fromEvents -- { instance = id, expires = time } while the proc is up, as the messages say
+local evStats = { unitAura = 0, added = 0, readable = 0, cleu = 0, cleuFoF = 0 }
+local function IsFoFId(id)
+  if type(id) ~= "number" or Secret(id) then return false end
+  if id == ns.db.fofSpellId then return true end
+  for _, k in ipairs(KNOWN_IDS) do if k == id then return true end end
+  return false
+end
+local function OnUnitAura(info)
+  evStats.unitAura = evStats.unitAura + 1
+  if type(info) ~= "table" then return end
+  for _, a in ipairs(info.addedAuras or {}) do
+    evStats.added = evStats.added + 1
+    local id = a.spellId
+    if type(id) == "number" and not Secret(id) then
+      evStats.readable = evStats.readable + 1
+      if IsFoFId(id) then
+        local inst = a.auraInstanceID
+        fromEvents = { instance = (not Secret(inst)) and inst or nil, expires = GetTime() + 15 }
+      end
+    end
+  end
+  if fromEvents and fromEvents.instance then
+    for _, inst in ipairs(info.removedAuraInstanceIDs or {}) do
+      if not Secret(inst) and inst == fromEvents.instance then fromEvents = nil break end
+    end
+  end
+end
+local function OnCombatLog()
+  evStats.cleu = evStats.cleu + 1
+  local ok, _, sub, _, _, _, _, _, destGUID, _, _, _, spellId = pcall(CombatLogGetCurrentEventInfo)
+  if not ok or Secret(destGUID) or destGUID ~= UnitGUID("player") or not IsFoFId(spellId) then return end
+  evStats.cleuFoF = evStats.cleuFoF + 1
+  if sub == "SPELL_AURA_APPLIED" or sub == "SPELL_AURA_REFRESH" or sub == "SPELL_AURA_APPLIED_DOSE" then
+    fromEvents = { expires = GetTime() + 15 }
+  elseif sub == "SPELL_AURA_REMOVED" then
+    fromEvents = nil
+  end
+end
+local function FromEvents()
+  if fromEvents and GetTime() < fromEvents.expires then return {} end
+  fromEvents = nil
+end
+
 local function Aura()
   local a = ByName()
   if a then
@@ -79,7 +125,11 @@ local function Aura()
     if type(id) == "number" and not Secret(id) and id > 0 then ns.db.fofSpellId = id end
     return a
   end
-  return ByID() or ByList()
+  a = ByID() or ByList()
+  if a then return a end
+  -- Out of combat the lookups above are the truth; the messages only fill in during a fight.
+  if UnitAffectingCombat and UnitAffectingCombat("player") then return FromEvents() end
+  fromEvents = nil
 end
 ns.FoFAura = Aura
 
@@ -181,7 +231,11 @@ local function Create()
   local ev = CreateFrame("Frame")
   pcall(ev.RegisterEvent, ev, "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW")
   pcall(ev.RegisterEvent, ev, "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE")
-  ev:SetScript("OnEvent", function(_, event, spellID)
+  pcall(ev.RegisterUnitEvent, ev, "UNIT_AURA", "player")
+  pcall(ev.RegisterEvent, ev, "COMBAT_LOG_EVENT_UNFILTERED")
+  ev:SetScript("OnEvent", function(_, event, spellID, info)
+    if event == "UNIT_AURA" then pcall(OnUnitAura, info) return end
+    if event == "COMBAT_LOG_EVENT_UNFILTERED" then pcall(OnCombatLog) return end
     if Secret(spellID) then return end
     if spellID and spellID == LanceId() then glowing = (event == "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW") end
   end)
@@ -237,5 +291,7 @@ ns.RegisterCommand("fofdebug", false, function()
   local g, sec = LanceGlow()
   ns.Print("  Ice Lance " .. tostring(LanceId()) .. " glows: " .. (sec and "secret" or tostring(g)) ..
     ", glow events said " .. tostring(glowing) .. ", alpha by game " .. tostring(f and f.SetAlphaFromBoolean ~= nil))
+  ns.Print(string.format("  messages: UNIT_AURA %d (added %d, readable id %d), combat log %d (Fingers of Frost %d), up now %s",
+    evStats.unitAura, evStats.added, evStats.readable, evStats.cleu, evStats.cleuFoF, tostring(FromEvents() ~= nil)))
   ns.Print("  list: " .. (#names > 0 and table.concat(names, ", ") or "empty"))
 end)

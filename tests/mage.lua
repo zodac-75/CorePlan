@@ -37,6 +37,7 @@ function methods:HookScript(k, fn)
   self.__scripts[k] = function(...) if old then old(...) end fn(...) end
 end
 function methods:RegisterEvent(e) self.__events[e] = true end
+function methods:RegisterUnitEvent(e) self.__events[e] = true end
 function methods:SetTexture(t)
   -- WoW shows nothing for a texture that isn't a path or file ID.
   if t ~= nil and type(t) ~= "string" and type(t) ~= "number" then
@@ -2367,6 +2368,16 @@ do
     glow = false; ticks()
     if ff.__shown then table.insert(errors, "FoF: ligger kvar när Ice Lance slutat glöda") end
     C_SpellActivationOverlay = nil
+    -- In combat everything above can be closed; the game's UNIT_AURA message still says it.
+    local oldUAC = UnitAffectingCombat
+    UnitAffectingCombat = function() return true end
+    local function fireAura(info) for _, w in ipairs(allFrames) do if w.__events["UNIT_AURA"] and w.__scripts.OnEvent then pcall(w.__scripts.OnEvent, w, "UNIT_AURA", "player", info) end end end
+    ns.db.fofSpellId = 400670
+    fireAura({ addedAuras = { { spellId = 400670, auraInstanceID = 55 } } }); ticks()
+    if not ff.__shown then table.insert(errors, "FoF: syns inte i strid från UNIT_AURA") end
+    fireAura({ removedAuraInstanceIDs = { 55 } }); ticks()
+    if ff.__shown then table.insert(errors, "FoF: ligger kvar efter UNIT_AURA tog bort den") end
+    UnitAffectingCombat = oldUAC
     slash("fof"); proc = { name = "Fingers of Frost" }; ticks()
     if ff.__shown then table.insert(errors, "FoF: /acp fof stänger inte av ikonen") end
     slash("fof")
