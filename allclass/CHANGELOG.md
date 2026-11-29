@@ -1,6 +1,7 @@
 # AllClassPlan 0.1.39
 
 - **Fix:** a /reload in the middle of a fight gave an "action forbidden" error, because the addon made its protected buttons in combat. It now starts up as soon as the fight is over.
+- **Mage: the Fingers of Frost icon is gone again.** WoW Forever hides the proc from addons during combat (by name, spell ID, buff list and aura messages alike), so it could only show after the fight. Your normal buff bar still shows it.
 
 # AllClassPlan 0.1.38
 
