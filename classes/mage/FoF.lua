@@ -76,6 +76,7 @@ ns.FoFGlow = LanceGlow
 -- combat log tells when an aura lands on you; either may still say it in combat.
 local fromEvents -- { instance = id, expires = time } while the proc is up, as the messages say
 local evStats = { unitAura = 0, added = 0, readable = 0, cleu = 0, cleuFoF = 0 }
+local recentIds = {}
 local function IsFoFId(id)
   if type(id) ~= "number" or Secret(id) then return false end
   if id == ns.db.fofSpellId then return true end
@@ -90,6 +91,11 @@ local function OnUnitAura(info)
     local id = a.spellId
     if type(id) == "number" and not Secret(id) then
       evStats.readable = evStats.readable + 1
+      -- Remember the latest ones, with the name when the game gives it, for /fofdebug.
+      local n = a.name
+      if n == nil or Secret(n) then n = "?" end
+      table.insert(recentIds, 1, id .. "=" .. tostring(n))
+      if #recentIds > 8 then table.remove(recentIds) end
       if IsFoFId(id) then
         local inst = a.auraInstanceID
         fromEvents = { instance = (not Secret(inst)) and inst or nil, expires = GetTime() + 15 }
@@ -293,5 +299,6 @@ ns.RegisterCommand("fofdebug", false, function()
     ", glow events said " .. tostring(glowing) .. ", alpha by game " .. tostring(f and f.SetAlphaFromBoolean ~= nil))
   ns.Print(string.format("  messages: UNIT_AURA %d (added %d, readable id %d), combat log %d (Fingers of Frost %d), up now %s",
     evStats.unitAura, evStats.added, evStats.readable, evStats.cleu, evStats.cleuFoF, tostring(FromEvents() ~= nil)))
+  ns.Print("  latest added: " .. (#recentIds > 0 and table.concat(recentIds, ", ") or "none"))
   ns.Print("  list: " .. (#names > 0 and table.concat(names, ", ") or "empty"))
 end)
