@@ -1215,12 +1215,27 @@ local function SetupDB()
   ns.db = db
 end
 
+local waitingForCombat
 local function Start()
   SetupDB()
   if started then return end
   local _, class = UnitClass("player")
   if class ~= "@CLASS@" then
     return -- another class: stay quiet (the other Plan addons may be installed too)
+  end
+  -- A /reload in the middle of a fight: our windows make protected buttons, which the game
+  -- forbids in combat, so start up as soon as the fight is over.
+  if InCombatLockdown and InCombatLockdown() then
+    if not waitingForCombat then
+      waitingForCombat = CreateFrame("Frame")
+      waitingForCombat:RegisterEvent("PLAYER_REGEN_ENABLED")
+      waitingForCombat:SetScript("OnEvent", function(self)
+        self:UnregisterAllEvents()
+        local ok, err = pcall(Start)
+        if not ok then Print(ns.T("ERROR", tostring(err))) end
+      end)
+    end
+    return
   end
   started = true
   if ns.retired then

@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.39
+
+- **Fix:** a /reload in the middle of a fight gave an "action forbidden" error, because the addon made its protected buttons in combat. It now starts up as soon as the fight is over.
+
 # AllClassPlan 0.1.38
 
 - **Mage: Fingers of Frost icon.** While the proc is up, its icon sits on your screen with the charges and seconds left, flashes and pings once when it lands. Works without a target. In combat the game can hide the buff from addons; then the icon follows the Ice Lance proc glow, and `/acp fofdebug` shows what the game tells the addon (please share it if the icon stays away in a fight). Move it with Unlock UI, Ctrl+wheel to resize. Tick boxes in the settings (`/acp fof`, `/acp fofsound`).
