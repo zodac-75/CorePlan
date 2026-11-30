@@ -2867,6 +2867,15 @@ do
     l = loot("You receive loot: |Hitem:13468:0|h[Black Lotus]|h.")
     if not isRare(l, me, "Black Lotus") then table.insert(errors, "RARE: egen Black Lotus gav inget egg: " .. tostring(l)) end
     if oreSent[1] ~= "G:13468" then table.insert(errors, "RARE: skickade fel meddelande: " .. tostring(oreSent[1])) end
+    -- Two switches: emote eggs off leaves the gathering ones on, and the other way round.
+    ns.db.eggsOff = true
+    l = msg("G:13468", "Dora-Realm")
+    if not isRare(l, "Dora", "Black Lotus") then table.insert(errors, "RARE: emote-ägg av stängde också insamlings-äggen") end
+    ns.db.eggsOff, ns.db.gatherEggsOff = nil, true
+    step(); ns.lastEggLine = nil
+    l = msg("G:12363", "Eve-Realm")
+    if l then table.insert(errors, "RARE: insamlings-äggen av men G: visades ändå") end
+    ns.db.gatherEggsOff = nil
     l = loot("You receive loot: |Hitem:12363:0|h[Arcane Crystal]|h.")
     if not isRare(l, me, "Arcane Crystal") then table.insert(errors, "RARE: egen Arcane Crystal gav inget egg: " .. tostring(l)) end
     ns.db.oreChance = nil

@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.40
+
+- **Easter eggs split in two:** the gathering surprises (herbs, ore, hides, rare finds) now have their own tick box in Settings > Look, next to the other Easter eggs (emotes, dings), and their own command `/acp gathereggs`. If you had the Easter eggs off, both stay off.
+
 # AllClassPlan 0.1.39
 
 - **Fix:** a /reload in the middle of a fight gave an "action forbidden" error, because the addon made its protected buttons in combat. It now starts up as soon as the fight is over.

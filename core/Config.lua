@@ -67,6 +67,7 @@ local FEATURES = {
   { group = "CAT_LOOK", key = "MM_FREEH", on = function() return ns.db.freeHeight end, cmd = "height" },
   { group = "CAT_LOOK", key = "CFG_MINIMAP", on = function() return not ns.db.minimapHidden end, cmd = "minimap" },
   { group = "CAT_LOOK", key = "MM_EGGS", on = function() return not ns.db.eggsOff end, cmd = "eggs" },
+  { group = "CAT_LOOK", key = "MM_GATHEREGGS", on = function() return not ns.db.gatherEggsOff end, cmd = "gathereggs" },
   -- Secondary skills in the crafting assistant (ticked = shown).
   { group = "CAT_PROFS", key = "MM_SEC_COOK", on = function() return ns.SecondaryShown("Cooking") end, cmd = "cooking" },
   { group = "CAT_PROFS", key = "MM_SEC_FA", on = function() return ns.SecondaryShown("First Aid") end, cmd = "firstaid" },

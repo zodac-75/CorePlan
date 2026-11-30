@@ -1238,7 +1238,7 @@ local function MyName()
   if ok and type(name) == "string" and not (issecretvalue and issecretvalue(name)) then return name end
 end
 local function OnCast(unit, spellID)
-  if ns.db.eggsOff or unit ~= "player" then return end -- only your own cast: you gather, you roll
+  if ns.db.gatherEggsOff or unit ~= "player" then return end -- only your own cast: you gather, you roll
   local egg = GatherOf(spellID)
   local name = egg and MyName()
   if not name or not Gather(egg, name) then return end
@@ -1313,7 +1313,7 @@ local function OnRareLoot(id)
   return true
 end
 local function OnGatherLoot(msg)
-  if ns.db.eggsOff or type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end
+  if ns.db.gatherEggsOff or type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end
   local pos, _, id = msg:find("|Hitem:(%d+)")
   if not pos or not IsOwnLootLine(msg) then return end
   if RARE_ITEMS[tonumber(id)] then OnRareLoot(tonumber(id)) return end
@@ -1480,8 +1480,14 @@ end
 
 -- answer = true: the other player's addon answered an emote *you* did, so the line under the
 -- effect says that they saw it ("<Name> has a Plan addon too ...") instead of "<Name> gasps!".
+-- Gathering eggs (flowers, ore, hides, rare finds) have their own switch.
+local GATHER_EGGS = { FLOWER = true, ORE = true, SKIN = true, RARE = true }
+local function EggsOff(emote)
+  if GATHER_EGGS[emote] then return ns.db.gatherEggsOff end
+  return ns.db.eggsOff
+end
 local function Show(emote, from, answer)
-  if ns.db.eggsOff then return end
+  if EggsOff(emote) then return end
   local fn = EFFECTS[emote]
   if not fn then return end
   if lastShown[emote] and GetTime() - lastShown[emote] < 2 then return end
@@ -1584,7 +1590,10 @@ local function OnEmote(token, unit)
 end
 
 local function OnMessage(msg, sender)
-  if ns.db.eggsOff then return end
+  -- Gathering messages (L: and G:) follow the gathering switch, the rest the other one.
+  if msg:match("^[LG]:") then
+    if ns.db.gatherEggsOff then return end
+  elseif ns.db.eggsOff then return end
   local lvl = msg:match("^D:(%d+)$")
   if lvl then
     -- Someone else dinged (our own ding shows from PLAYER_LEVEL_UP).
@@ -1695,6 +1704,11 @@ local function WatchForWipe(tries)
 end
 
 ns.RegisterModule(function()
+  -- The gathering eggs used to share the Easter egg switch: keep them off for whoever had it off.
+  if not ns.db.gatherEggsSplit then
+    ns.db.gatherEggsSplit = true
+    if ns.db.eggsOff then ns.db.gatherEggsOff = true end
+  end
   stage = CreateFrame("Frame", "@ADDON@Emotes", UIParent)
   stage:SetAllPoints(UIParent)
   stage:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -1791,12 +1805,16 @@ ns.RegisterCommand("egg", false, function(rest)
     local id
     if word == "LOTUS" then id = 13468 elseif word == "CRYSTAL" then id = 12363
     else previewRare = (previewRare == 13468) and 12363 or 13468; id = previewRare end
-    lastRare = -1000; rareNow = nil; ns.ShowRare(UnitName("player"), id) return
+    local goff = ns.db.gatherEggsOff
+    ns.db.gatherEggsOff = nil
+    lastRare = -1000; rareNow = nil; ns.ShowRare(UnitName("player"), id)
+    ns.db.gatherEggsOff = goff
+    return
   end
-  local off = ns.db.eggsOff
-  ns.db.eggsOff = nil
+  local off, goff = ns.db.eggsOff, ns.db.gatherEggsOff
+  ns.db.eggsOff, ns.db.gatherEggsOff = nil, nil
   Show(e, UnitName("player"))
-  ns.db.eggsOff = off
+  ns.db.eggsOff, ns.db.gatherEggsOff = off, goff
 end)
 ns.RegisterCommand("heart", false, function() lastShown.KISS = nil; Show("KISS", UnitName("player")) end)
 
@@ -1810,6 +1828,10 @@ function ns.CelebratePlanDone()
   pcall(PlanDone)
 end
 
+ns.RegisterCommand("gathereggs", true, function()
+  ns.db.gatherEggsOff = not ns.db.gatherEggsOff
+  ns.Print(ns.db.gatherEggsOff and ns.T("EM_GATHER_OFF") or ns.T("EM_GATHER_ON"))
+end)
 ns.RegisterCommand("eggs", true, function()
   ns.db.eggsOff = not ns.db.eggsOff
   ns.Print(ns.db.eggsOff and ns.T("EM_OFF") or ns.T("EM_ON"))
