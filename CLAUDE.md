@@ -24,11 +24,11 @@ tests and release steps. This file has the rules and the things that bit us befo
 - **CurseForge descriptions**: update them when a real feature lands (not for small
   fixes), in Chrome where he is logged in (authors.curseforge.com/#/projects/<id>/description;
   the built-in browser is logged out). Release uploads go by CI, but the API cannot change the
-  description, so this is the one manual step. Since 2026-11-15 the AllClassPlan editor is in
-  **Markdown mode** (a textarea with the Markdown source and a live preview, not TinyMCE). Edit
-  the existing text: read the textarea, `replace` the exact lines, set it with the native value
-  setter plus an `input` event, check the preview, click Save and look for "Changes saved
-  successfully". Keep the easter egg line as it is (only the five examples, no more hints).
+  description, so this is the one manual step. Since 2026-11-30 the editor is a Tiptap
+  (ProseMirror) editor in Markdown mode, one paragraph per Markdown line, no textarea. Changes
+  made through its JS API are not saved: edit like a user (triple-click the line to select it,
+  type or Backspace), click Save and look for "Changes saved successfully". The editor shows
+  cached text after a reload, so check the public project page instead. Keep the easter egg line as it is (only the five examples, no more hints).
   If logged out, tell him; don't log in. `docs/curseforge/AllClassPlan.html` is the same text as
   HTML for reference; keep it in step with what is on the page.
 - Every addon gets every core feature ("same on all addons").
