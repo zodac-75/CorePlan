@@ -2396,10 +2396,10 @@ do
 end
 do
   local t = ns.PROF_TRAINERS.Tailoring[125]
-  if ns.Tx(t) ~= "Georgio Bolero (Stormwind)" then table.insert(errors, "Alliance fick fel tränare: " .. tostring(ns.Tx(t))) end
+  if not (ns.Tx(t) or ""):find("^Georgio Bolero %(Stormwind%) / Charles Worth %(Dalaran%)") then table.insert(errors, "Alliance fick fel tränare: " .. tostring(ns.Tx(t))) end
   local old = UnitFactionGroup
   UnitFactionGroup = function() return "Horde", "Horde" end
-  if ns.Tx(t) ~= "Josef Gregorian (Undercity)" then table.insert(errors, "Horde fick fel tränare: " .. tostring(ns.Tx(t))) end
+  if not (ns.Tx(t) or ""):find("^Josef Gregorian %(Undercity%)") or (ns.Tx(t) or ""):find("Dalaran") then table.insert(errors, "Horde fick fel tränare: " .. tostring(ns.Tx(t))) end
   if ns.Tx(ns.HERB_ZONES[1].zones):find("Elwynn", 1, true) then table.insert(errors, "Horde fick Alliance-zoner") end
   local e110; for _, st in ipairs(ns.ROUTES.Enchanting) do if st.from == 110 then e110 = st end end
   if not (e110 and e110.note) or ns.Tx(e110.note):find("Kithas", 1, true) == nil then table.insert(errors, "Horde fick fel formel-försäljare") end

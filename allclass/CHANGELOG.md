@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.41
+
+- **More profession trainers:** the trainer lists (and the arrow to the trainer) now include the WoW Forever places players have found: Master Mycologist Shurome in the Emerald Sanctuary (Felwood) teaches Alchemy to every rank for both factions, Kaylaena Springwhisper on Mount Hyjal teaches Engineering to every rank, Dalaran has Alchemy, Enchanting and Tailoring up to Expert for the Alliance, Melanie Sable in Riverglades teaches Expert Enchanting, Shen'dralas has Tailoring and Leatherworking up to Expert after its quest chain, and Valanaar on Zephras Isle has Blacksmithing, Leatherworking and Tailoring up to Journeyman.
+
 # AllClassPlan 0.1.40
 
 - **Easter eggs split in two:** the gathering surprises (herbs, ore, hides, rare finds) now have their own tick box in Settings > Look, next to the other Easter eggs (emotes, dings), and their own command `/acp gathereggs`. If you had the Easter eggs off, both stay off.
