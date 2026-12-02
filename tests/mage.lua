@@ -1589,6 +1589,51 @@ do
   if tostring(msg):find("Frost Armor") then table.insert(errors, "rebuff reminder shown while off") end
   C_UnitAuras = oldC
 end
+-- German client: the auras come with German names and must still count (reported on deDE).
+-- Modern API only (what WoW Forever uses); the classic mock has no German spell names.
+if MODE == "modern" then
+  local oldC, oldS = C_UnitAuras, C_Spell
+  local t0 = GetTime()
+  local de = { [ns.SPELL_IDS["Arcane Intellect"]] = "Arkane Intelligenz", [ns.SPELL_IDS["Frost Armor"]] = "Frostrüstung" }
+  local back = { ["Arkane Intelligenz"] = "Arcane Intellect", ["Frostrüstung"] = "Frost Armor" }
+  C_Spell = setmetatable({
+    GetSpellName = function(id) return de[id] end,
+    -- the game knows the spells by their German names on this client
+    GetSpellInfo = function(x)
+      local info = oldS.GetSpellInfo(back[x] or x)
+      if info and back[x] then info = setmetatable({ name = x }, { __index = info }) end
+      return info
+    end,
+  }, { __index = oldS })
+  ns.LocReset()
+  C_UnitAuras = { GetAuraDataByIndex = function(_, i)
+    if i == 1 then return { name = "Arkane Intelligenz", expirationTime = t0 + 1700, duration = 1800 } end
+    if i == 2 then return { name = "Frostrüstung", expirationTime = t0 + 1700, duration = 1800 } end
+  end }
+  ns.db.buffsOff = false; ns.db.rebuffMin = 0
+  local function shownDE()
+    ns.RefreshBuffWatch()
+    local out = {}
+    for i = 1, 8 do
+      local b = rawget(_G, "MagePlanBuff" .. i)
+      if b and b.__shown then out[tostring(rawget(b, "spell"))] = true end
+    end
+    return out
+  end
+  local s = shownDE()
+  for _, sp in ipairs({ "Arcane Intellect", "Frost Armor" }) do
+    if s[sp] then table.insert(errors, "tysk klient: " .. sp .. " visas fast den är på") end
+  end
+  -- and without the auras both are asked for (so the check above means something)
+  local auras = C_UnitAuras
+  C_UnitAuras = { GetAuraDataByIndex = function() return nil end }
+  s = shownDE()
+  if not (s["Arcane Intellect"] and s["Frost Armor"]) then table.insert(errors, "tysk klient: utan buffar visas inte AI/Frost Armor") end
+  C_UnitAuras = auras
+  C_UnitAuras, C_Spell = oldC, oldS
+  ns.LocReset()
+  ns.RefreshBuffWatch()
+end
 -- Scroll of Intellect II (+8) blocks Arcane Intellect rank 2 (+7): no icon. Scroll I (+4) doesn't.
 do
   local oldC = C_UnitAuras

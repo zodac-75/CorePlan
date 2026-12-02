@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.42
+
+- **Fix: buff reminders on non-English clients.** On German, French and other clients the buff watcher kept asking for buffs you already had (Arcane Intellect, Frost Armor and the like), because it compared the game's translated buff names with the English ones. Thanks to Morgrasha for finding it and sending the fix.
+
 # AllClassPlan 0.1.41
 
 - **More profession trainers:** the trainer lists (and the arrow to the trainer) now include the WoW Forever places players have found: Master Mycologist Shurome in the Emerald Sanctuary (Felwood) teaches Alchemy to every rank for both factions, Kaylaena Springwhisper on Mount Hyjal teaches Engineering to every rank, Dalaran has Alchemy, Enchanting and Tailoring up to Expert for the Alliance, Melanie Sable in Riverglades teaches Expert Enchanting, Shen'dralas has Tailoring and Leatherworking up to Expert after its quest chain, and Valanaar on Zephras Isle has Blacksmithing, Leatherworking and Tailoring up to Journeyman.

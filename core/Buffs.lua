@@ -182,6 +182,7 @@ local function PlayerBuffs(unit)
     elseif type(name) ~= "string" then
       unsure = true -- an aura without a readable name (restricted): can't tell what it is
     else
+      name = ns.Eng(name) -- the client's name ("Frostrüstung") -> the English name the watch list uses
       local left = (type(expires) == "number" and expires > 0) and (expires - now) or 0
       out[name] = math.max(out[name] or 0, left)
       if ns.Readable(dur) and dur > 0 then durs[name] = dur end
