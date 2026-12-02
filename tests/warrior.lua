@@ -828,6 +828,19 @@ do
   if not ok then table.insert(errors, "väskgenomgång: " .. tostring(err)) end
   bag[4] = nil
 end
+-- Englundz Arms: its own plan that plays like Arms (two-hander, 34/17/0).
+do
+  local old = ns.db.plan
+  ns.db.plan = "englundz"; ns.ApplyPlan()
+  if ns.PlanKey() ~= "arms" then table.insert(errors, "Englundz plan beter sig inte som Arms: " .. tostring(ns.PlanKey())) end
+  if not ns.PlanName():find("Englundz", 1, true) then table.insert(errors, "Englundz plan har fel namn: " .. ns.PlanName()) end
+  local function T(l) return tostring(ns.talents[l]) end
+  if not T(15):find("Overpower") or not T(35):find("Slam") or not T(36):find("Weaponmaster")
+    or not T(40):find("Mortal Strike") or not T(46):find("Spearing") or not T(60):find("Blood Craze") then
+    table.insert(errors, "Englundz plan: fel talanger: 15=" .. T(15) .. " 35=" .. T(35) .. " 40=" .. T(40) .. " 46=" .. T(46) .. " 60=" .. T(60))
+  end
+  ns.db.plan = old; ns.ApplyPlan()
+end
 print("--- Okända globaler som lästes ---")
 local names = {}
 for k in pairs(missingGlobals) do table.insert(names, k) end

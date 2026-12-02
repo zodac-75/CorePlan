@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.43
+
+- **Warrior: new talent plan "Englundz Arms".** Arms with a two-hander all the way to 60 (34/17/0), in the leveling order from LudiDeo's Arms guide on Mobalytics: Improved Overpower and Deflection early, Weaponmaster and Improved Slam in the 30s, Mortal Strike at 40, Spearing Strike at 46, then Cruelty, Unbridled Wrath and Enrage in Fury. Pick it in the settings or with /war plan.
+
 # AllClassPlan 0.1.42
 
 - **Fix: buff reminders on non-English clients.** On German, French and other clients the buff watcher kept asking for buffs you already had (Arcane Intellect, Frost Armor and the like), because it compared the game's translated buff names with the English ones. Thanks to Morgrasha for finding it and sending the fix.

@@ -331,6 +331,7 @@ QR_UPGRADE@prot = Miglior ricompensa della missione: %s (circa +%d punti da tank
 NOT_CLASS = non stai giocando un guerriero, quindi l'addon non fa niente su questo personaggio.
 CLASS_ONLY = attivo solo sui personaggi guerriero.
 PLAN_arms = Armi (a due mani)
+PLAN_englundz = Armi di Englundz (a due mani)
 PLAN_fury = Furia (due armi)
 PLAN_prot = Protezione (tank)
 DG_LOOT = Bottino da guerriero

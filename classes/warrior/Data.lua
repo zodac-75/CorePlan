@@ -9,7 +9,8 @@ ns.DEFAULT_PROFS = { "Blacksmithing", "Mining" }
 -- Each step is { talent, max rank, points (default: all) }; points go in from level 10.
 -- Checked against the live tree (build 1.60.1.70790) with tools/checktalents.lua: every
 -- talent comes after 5 points per row in its tree and after its prerequisite.
-ns.PLAN_ORDER = { "arms", "fury", "prot" }
+ns.PLAN_ORDER = { "arms", "englundz", "fury", "prot" }
+ns.PLAN_LIKE = { englundz = "arms" }
 ns.PLAN_STEPS = {
   -- Arms, two-hander: 31/20/0. Mortal Strike at 40, then Fury for crit and rage.
   arms = {
@@ -22,6 +23,18 @@ ns.PLAN_STEPS = {
     { "Mortal Strike", 1 },
     { "Cruelty", 5 }, { "Unbridled Wrath", 5 }, { "Enrage", 5 }, { "Improved Execute", 2 },
     { "Blood Craze", 3 },
+  },
+  -- Englundz Arms, two-hander all the way: 34/17/0. The leveling order from LudiDeo's Arms
+  -- guide on Mobalytics (updated 2026-11-11): Arms to 40 with Mortal Strike, Spearing Strike at
+  -- 46, then Fury for crit and rage.
+  englundz = {
+    { "Improved Rend", 3 }, { "Deflection", 5, 2 }, { "Improved Overpower", 2 },
+    { "Improved Tactical Mastery", 3 }, { "Anger Management", 1 }, { "Deep Wounds", 3 },
+    { "Deflection", 5, 1 }, { "Two-Handed Weapon Specialization", 3 }, { "Impale", 2 },
+    { "Sweeping Strikes", 1 }, { "Bloodthrill", 2 }, { "Weaponmaster", 5, 2 },
+    { "Improved Slam", 2, 1 }, { "Weaponmaster", 5, 3 }, { "Improved Slam", 2, 1 },
+    { "Mortal Strike", 1 }, { "Cruelty", 5 }, { "Spearing Strike", 1 }, { "Deflection", 5, 2 },
+    { "Unbridled Wrath", 5 }, { "Enrage", 5 }, { "Reckless Swings", 1 }, { "Blood Craze", 3, 1 },
   },
   -- Fury, two one-handers: 17/34/0. Bloodthirst at 41.
   fury = {

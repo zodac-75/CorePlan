@@ -331,6 +331,7 @@ QR_UPGRADE@prot = Beste Questbelohnung: %s (etwa +%d Tankpunkte)
 NOT_CLASS = du spielst keinen Krieger, deshalb tut das Addon auf diesem Charakter nichts.
 CLASS_ONLY = nur auf Krieger-Charakteren aktiv.
 PLAN_arms = Waffen (Zweihänder)
+PLAN_englundz = Englundz Waffen (Zweihänder)
 PLAN_fury = Furor (Dual Wield)
 PLAN_prot = Schutz (Tank)
 DG_LOOT = Krieger-Loot
