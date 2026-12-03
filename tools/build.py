@@ -34,7 +34,8 @@ ORDER = [
     "CLASS_MODULES",
     "Craft.lua", "Upgrades.lua", "ZoneTips.lua", "Goals.lua", "XP.lua", "ZoneData.lua", "LevelZones.lua", "QuestReward.lua", "Bags.lua",
     "Drink.lua", "Buffs.lua", "Marks.lua", "GroupBar.lua", "Glide.lua", "Eat.lua", "Minimap.lua", "DungeonData.lua", "NameData.lua", "Arrow.lua", "Dungeons.lua",
-    "Config.lua", "Profiles.lua", "Emotes.lua", "CampfireLines.lua", "Campfire.lua",
+    "CampfireLines.lua", "CampfireLines_deDE.lua",
+    "Config.lua", "Profiles.lua", "Emotes.lua", "Campfire.lua",
 ]
 
 

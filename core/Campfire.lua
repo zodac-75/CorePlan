@@ -55,10 +55,29 @@ local function TargetName()
   if okN and type(n) == "string" and Readable(n) and n ~= "" then return n end
 end
 
+-- Lines in the client's language when we have them (other players around the fire read them),
+-- unless the player picked English. CampfireLines_<locale>.lua adds ns.CAMPFIRE_LINES_<locale>.
+local WORDS = {
+  deDE = { zone = "diesen Landen", me = "ich", friend = "Freund", class = "Abenteurer" },
+}
+local function Lang()
+  if ns.db and ns.db.campfireEnglish then return nil end
+  local ok, loc = pcall(GetLocale)
+  if ok and type(loc) == "string" and ns["CAMPFIRE_LINES_" .. loc] then return loc end
+end
+function ns.CampfireHasLocal()
+  local ok, loc = pcall(GetLocale)
+  return ok and type(loc) == "string" and ns["CAMPFIRE_LINES_" .. loc] ~= nil
+end
+local function Word(key, en)
+  local w = WORDS[Lang() or ""]
+  return w and w[key] or en
+end
+
 local function ZoneName()
   local ok, z = pcall(GetZoneText)
   if ok and type(z) == "string" and Readable(z) and z ~= "" then return z end
-  return "these lands"
+  return Word("zone", "these lands")
 end
 
 local function ZoneGroup()
@@ -74,14 +93,20 @@ local function TimeGroup()
   if h >= 18 then return "evening" end
 end
 
+local function AllLines()
+  local loc = Lang()
+  return loc and ns["CAMPFIRE_LINES_" .. loc] or ns.CAMPFIRE_LINES
+end
+
 local function ClassLines()
   local _, class = UnitClass("player")
-  local t = ns.CAMPFIRE_LINES and ns.CAMPFIRE_LINES.class
+  local L = AllLines()
+  local t = L and L.class
   return t and class and t[class], class
 end
 
 local function Lines(cat)
-  local L = ns.CAMPFIRE_LINES
+  local L = AllLines()
   if cat == "class" then return (ClassLines()) end
   return L and L[cat]
 end
@@ -90,13 +115,14 @@ end
 local function Draw(cat)
   local src = Lines(cat)
   if not src or #src == 0 then return nil end
-  local bag = bags[cat]
+  local key = (Lang() or "enUS") .. cat -- a language switch starts fresh bags
+  local bag = bags[key]
   if not bag or #bag == 0 then
     bag = {}
     for i = 1, #src do bag[i] = src[i] end
     for i = #bag, 2, -1 do local j = math.random(i); bag[i], bag[j] = bag[j], bag[i] end
     if #bag > 1 and bag[#bag] == lastLine then bag[1], bag[#bag] = bag[#bag], bag[1] end
-    bags[cat] = bag
+    bags[key] = bag
   end
   local line = table.remove(bag)
   lastLine = line
@@ -140,11 +166,12 @@ function ns.CampfireLine(cat)
   local _, classFile = UnitClass("player")
   local className = UnitClass("player")
   local subs = {
-    ["%name%"] = Readable(me) and me or "me",
-    ["%target%"] = target or "friend",
+    ["%name%"] = Readable(me) and me or Word("me", "me"),
+    ["%target%"] = target or Word("friend", "friend"),
     ["%zone%"] = ZoneName(),
-    ["%class%"] = (Readable(className) and className or classFile or "adventurer"):lower(),
+    ["%class%"] = Readable(className) and className or Word("class", classFile or "adventurer"),
   }
+  if not Lang() then subs["%class%"] = subs["%class%"]:lower() end
   line = line:gsub("%%%a+%%", function(k) return subs[k] or k end)
   return line
 end
@@ -239,9 +266,15 @@ end)
 function ns.RefreshCampfire() pcall(Update) end
 
 -- /@SLASH@ campfire: say a line now (works from a macro or key bind anywhere);
--- /@SLASH@ campfire off|on: the button.
+-- /@SLASH@ campfire off|on: the button; /@SLASH@ campfire english: English lines on a client we
+-- have campfire lines for.
 ns.RegisterCommand("campfire", true, function(arg)
   arg = (arg or ""):lower()
+  if arg == "english" then
+    ns.db.campfireEnglish = not ns.db.campfireEnglish
+    ns.Print(ns.db.campfireEnglish and ns.T("CF_EN_ON") or ns.T("CF_EN_OFF"))
+    return
+  end
   if arg == "off" or arg == "on" or arg == "toggle" then
     if arg == "toggle" then ns.db.campfireOff = not ns.db.campfireOff else ns.db.campfireOff = (arg == "off") end
     ns.Print(ns.db.campfireOff and ns.T("CF_OFF") or ns.T("CF_ON"))

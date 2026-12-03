@@ -95,6 +95,21 @@ if ns.NO_MANA then
   end
 end
 
+-- Campfire lines in English instead of the client's language (only where we have lines in it).
+do
+  local ok, loc = pcall(GetLocale)
+  if ok and type(loc) == "string" and ns["CAMPFIRE_LINES_" .. loc] then
+    for pos, f in ipairs(FEATURES) do
+      if f.key == "MM_CAMPFIRE" then
+        table.insert(FEATURES, pos + 1, { group = "CAT_LOOK", key = "MM_CAMPFIRE_EN", indent = 16,
+          on = function() return ns.db.campfireEnglish end,
+          toggle = function() ns.RunCommand("campfire", "english") end })
+        break
+      end
+    end
+  end
+end
+
 -- Class-specific tick boxes (ns.EXTRA_FEATURES, with a group; combat by default) go
 -- last in their group.
 for _, extra in ipairs(ns.EXTRA_FEATURES or {}) do

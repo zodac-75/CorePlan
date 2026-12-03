@@ -15,7 +15,7 @@ names = set()
 for f in glob.glob('tools/trees/*.lua'):
     names |= set(re.findall(r'\["([^"]+)"\] = \{ tree', open(f).read()))
 for f in glob.glob('core/*.lua') + glob.glob('classes/*/*.lua'):
-    if f.endswith(('SpellIds.lua', 'CampfireLines.lua', 'DungeonData.lua', 'Emotes.lua')):
+    if f.endswith(('SpellIds.lua', 'CampfireLines.lua', 'CampfireLines_deDE.lua', 'DungeonData.lua', 'Emotes.lua')):
         continue
     names |= set(re.findall(r'"([A-Z][^"\n]{1,40})"', open(f, encoding='utf8').read()))
 ids = {}

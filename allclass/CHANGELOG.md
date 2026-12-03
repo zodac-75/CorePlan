@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.44
+
+- **Campfire talk in German.** On a German game client the campfire button now says its lines in German, so the players around the fire can read them: all the greetings, jokes, zone and weather lines and class lines, translated by Morgrasha with the puns adapted, plus a handful of extra mage jokes for mages. Prefer English? Tick "Campfire lines in English" under the campfire option in the settings, or type /acp campfire english. Other clients keep the English lines.
+
 # AllClassPlan 0.1.43
 
 - **Warrior: new talent plan "Englundz Arms".** Arms with a two-hander all the way to 60 (34/17/0), in the leveling order from LudiDeo's Arms guide on Mobalytics: Improved Overpower and Deflection early, Weaponmaster and Improved Slam in the 30s, Mortal Strike at 40, Spearing Strike at 46, then Cruelty, Unbridled Wrath and Enrage in Fury. Pick it in the settings or with /war plan.

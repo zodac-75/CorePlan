@@ -3080,6 +3080,55 @@ do
   for _, c in ipairs({ "MAGE", "PRIEST", "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "WARLOCK", "SHAMAN", "DRUID" }) do
     if not (ns.CAMPFIRE_LINES.class[c] and #ns.CAMPFIRE_LINES.class[c] >= 5) then table.insert(errors, "klassrepliker saknas: " .. c) end
   end
+  -- German client: German lines (and German fallback words), English when the player picks it.
+  do
+    local oldLoc, oldZone = GetLocale, GetZoneText
+    local de = {}
+    for _, list in pairs(ns.CAMPFIRE_LINES_deDE) do
+      for k, v in pairs(list) do
+        if type(v) == "string" then de[v] = true else for _, l in ipairs(v) do de[l] = true end end
+      end
+    end
+    local function isDE(t)
+      for l in pairs(de) do
+        local parts = {}
+        for piece in (l .. "%x%"):gmatch("(.-)%%%a+%%") do parts[#parts + 1] = (piece:gsub("[%^%$%(%)%.%[%]%*%+%-%?%%]", "%%%0")) end
+        local p = "^" .. table.concat(parts, ".-") .. "$"
+        if t:find(p) then return true end
+      end
+    end
+    GetLocale = function() return "deDE" end
+    GetZoneText = function() return "" end
+    ns.db.campfireEnglish = nil
+    local german, english = 0, 0
+    for i = 1, 300 do
+      local t = ns.CampfireLine()
+      if not t then table.insert(errors, "tysk lägereld: nil"); break end
+      if t:find("%%%a+%%") then table.insert(errors, "tysk lägereld, platshållare kvar: " .. t); break end
+      if #t > 255 then table.insert(errors, "tysk lägereld, för lång: " .. t); break end
+      if t:find("these lands", 1, true) then table.insert(errors, "tysk lägereld med engelskt reservord: " .. t); break end
+      if isDE(t) then german = german + 1 else english = english + 1 end
+    end
+    if english > 0 or german == 0 then table.insert(errors, "tysk klient: " .. english .. " engelska och " .. german .. " tyska rader") end
+    -- the mage jokes only in the mage list; the shared lists talk about armor, not robes
+    for cat, list in pairs(ns.CAMPFIRE_LINES_deDE) do
+      if cat ~= "class" then
+        for _, l in ipairs(list) do
+          if l:find("Magierin") or l:find("meine Robe") or l:find("Heldin") then table.insert(errors, "tysk delad rad för magiker: " .. l) end
+        end
+      end
+    end
+    for _, c in ipairs({ "MAGE", "PRIEST", "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "WARLOCK", "SHAMAN", "DRUID" }) do
+      if not (ns.CAMPFIRE_LINES_deDE.class[c] and #ns.CAMPFIRE_LINES_deDE.class[c] >= 5) then table.insert(errors, "tyska klassrepliker saknas: " .. c) end
+    end
+    slash("campfire english")
+    if not ns.db.campfireEnglish then table.insert(errors, "campfire english slog inte på engelska") end
+    local t = ns.CampfireLine()
+    if t and isDE(t) then table.insert(errors, "engelska valt men tysk rad: " .. t) end
+    slash("campfire english")
+    if ns.db.campfireEnglish then table.insert(errors, "campfire english slog inte av engelska") end
+    GetLocale, GetZoneText = oldLoc, oldZone
+  end
   SendChatMessage, C_ChatInfo, C_UnitAuras = oldSend, oldCI, oldUA
   ns.db.shatterUnlocked = unlocked
   ns.RefreshCampfire()
