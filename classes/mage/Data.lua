@@ -87,6 +87,14 @@ ns.spells = {
   [26] = { "Cone of Cold" },
   [30] = { "Ice Armor", "Teleport: Darnassus" },
 }
+-- The city teleports above are the Alliance ones; a Horde mage trains these instead.
+if ns.IsHorde() then
+  local horde = { ["Teleport: Stormwind"] = "Teleport: Orgrimmar", ["Teleport: Ironforge"] = "Teleport: Undercity",
+                  ["Teleport: Darnassus"] = "Teleport: Thunder Bluff" }
+  for _, list in pairs(ns.spells) do
+    for i, name in ipairs(list) do list[i] = horde[name] or name end
+  end
+end
 
 -- Profession goals: at this level you want at least this skill.
 ns.profTargets = {

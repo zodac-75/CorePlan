@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.45
+
+- **Fix: Horde mages no longer get told to learn Alliance teleports.** The mage plan suggested Teleport: Stormwind, Ironforge and Darnassus to everyone. Horde mages now get Teleport: Orgrimmar and Undercity at 20 and Thunder Bluff at 30, and the rune and supply check recognises them on every client language. Thanks for the report!
+
 # AllClassPlan 0.1.44
 
 - **Campfire talk in German.** On a German game client the campfire button now says its lines in German, so the players around the fire can read them: all the greetings, jokes, zone and weather lines and class lines, translated by Morgrasha with the puns adapted, plus a handful of extra mage jokes for mages. Prefer English? Tick "Campfire lines in English" under the campfire option in the settings, or type /acp campfire english. Other clients keep the English lines.

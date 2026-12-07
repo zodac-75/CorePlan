@@ -338,7 +338,8 @@ function PlayerTalentFrame_Update() end
 -- Dungeon guide / arrow mocks
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 function UnitRace() return "Skyborne", "Skyborne", 30 end
-function UnitFactionGroup() return "Alliance", "Alliance" end
+local FACTION = os.getenv("ACP_FACTION") or "Alliance" -- ACP_FACTION=Horde tests a Horde character
+function UnitFactionGroup() return FACTION, FACTION end
 C_EncounterJournal = { GetDungeonEntrancesForMap = function(map)
   if map == 1434 then return { { name = "Zul'Gurub", position = { x = 0.5, y = 0.2 } }, { name = "The Drowned City", position = { x = 0.2, y = 0.3 } } } end
   return {}
@@ -1913,6 +1914,20 @@ do
   if ns.ImportTalents("https://www.icy-veins.com/wow-forever/priest-talent-calculator#tc-CCC~1") then table.insert(errors, "tog emot en priest-länk (Icy)") end
   if ns.ImportTalents("https://www.icy-veins.com/wow-forever/mage-talent-calculator#tc-ZZZZZ~1") then table.insert(errors, "tog emot en felaktig Icy-länk") end
   ns.ClearImport()
+end
+print("--- Teleporter per fraktion ---")
+do
+  local all = {}
+  for _, list in pairs(ns.spells) do for _, n in ipairs(list) do all[n] = true end end
+  local want, bad = { "Stormwind", "Ironforge", "Darnassus" }, { "Orgrimmar", "Undercity", "Thunder Bluff" }
+  if FACTION == "Horde" then want, bad = bad, want end
+  for _, c in ipairs(want) do
+    if not all["Teleport: " .. c] then table.insert(errors, "saknar Teleport: " .. c .. " för " .. FACTION) end
+  end
+  for _, c in ipairs(bad) do
+    if all["Teleport: " .. c] then table.insert(errors, "Teleport: " .. c .. " föreslås för " .. FACTION) end
+  end
+  print("  " .. FACTION .. ": ok")
 end
 print("--- Förråd: runor ---")
 do
