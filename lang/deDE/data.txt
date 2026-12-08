@@ -279,3 +279,4 @@ c20f0411 = Wasserschild
 cd98844b = Blitzschlagschild
 37bda3bc = Waffe der Flammenzunge
 16e24e57 = Hier gibt es einen Schamanenlehrer, näher als Eisenschmiede.
+9601bd4a = Waffenöl oder Wetzstein

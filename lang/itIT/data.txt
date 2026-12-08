@@ -279,3 +279,4 @@ c20f0411 = Scudo d'Acqua
 cd98844b = Scudo di Fulmini
 37bda3bc = Arma Lingua di Fuoco
 16e24e57 = Qui c'è un maestro sciamano, più vicino di Ironforge.
+9601bd4a = Olio o cote per l'arma

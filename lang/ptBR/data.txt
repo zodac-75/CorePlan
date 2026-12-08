@@ -279,3 +279,4 @@ c20f0411 = Escudo de Água
 cd98844b = Escudo de Relâmpagos
 37bda3bc = Arma Língua de Chamas
 16e24e57 = Há um instrutor de xamã aqui, mais perto que Altaforja.
+9601bd4a = Óleo ou pedra de amolar para a arma

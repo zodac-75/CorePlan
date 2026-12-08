@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.46
+
+- **Weapon oil and stone reminder.** If you carry a wizard or mana oil (casters), or a sharpening stone or weightstone that fits your weapon (warriors, paladins, hunters), and your main hand has nothing on it or it is about to run out, an icon shows in the buff row. One click puts the best one you carry on your weapon. It picks sharpening stones for swords, axes and daggers and weightstones for maces and staves. Turn it off with the other buff icons in the settings. Rogues keep their poison icons, shamans their imbues.
+
 # AllClassPlan 0.1.45
 
 - **Fix: Horde mages no longer get told to learn Alliance teleports.** The mage plan suggested Teleport: Stormwind, Ironforge and Darnassus to everyone. Horde mages now get Teleport: Orgrimmar and Undercity at 20 and Thunder Bluff at 30, and the rune and supply check recognises them on every client language. Thanks for the report!

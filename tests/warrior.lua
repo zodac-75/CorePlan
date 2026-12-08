@@ -841,6 +841,46 @@ do
   end
   ns.db.plan = old; ns.ApplyPlan()
 end
+print("--- Vapenolja i buff-vakten ---")
+do
+  methods.SetAttribute = methods.SetAttribute or function(self, k, v) rawset(self, "__attr_" .. k, v) end
+  methods.GetAttribute = methods.GetAttribute or function(self, k) return rawget(self, "__attr_" .. k) end
+  local oldInv, oldW = GetInventoryItemLink, GetWeaponEnchantInfo
+  local function Icons()
+    ns.db.buffsOff = false; ns.db.shatterUnlocked = false; ns.db.buffHide = nil
+    ns.RefreshBuffWatch()
+    local out = {}
+    for i = 1, 8 do
+      local b = rawget(_G, "WarriorPlanBuff" .. i)
+      if b and b.__shown and b.GetAttribute and tostring(b:GetAttribute("macrotext1")):find("^/use item:") then table.insert(out, b:GetAttribute("macrotext1")) end
+    end
+    return out
+  end
+  GetWeaponEnchantInfo = function() return false, 0, 0, 0, false, 0, 0, 0 end
+  items[2210] = { "Short Sword", 2, 20, "INVTYPE_WEAPON", 100, 2, nil, 0, 7 }
+  items[2211] = { "Club", 2, 20, "INVTYPE_WEAPON", 100, 2, nil, 0, 4 }
+  items[12404] = { "Dense Sharpening Stone", 1, 35, "", 10, 0, nil, 0, 8 }
+  items[2871] = { "Heavy Sharpening Stone", 1, 25, "", 10, 0, nil, 0, 8 }
+  items[12643] = { "Dense Weightstone", 1, 35, "", 10, 0, nil, 0, 8 }
+  local weapon = 2210
+  GetInventoryItemLink = function(u, slot) if slot == 16 then return "|Hitem:" .. weapon .. "|h[w]|h" end return oldInv(u, slot) end
+  bag[5], bag[6] = 2871, 12404
+  local got = Icons()
+  print("  svärd: " .. table.concat(got, " | "))
+  if got[1] ~= "/use item:12404\n/use 16" then table.insert(errors, "svärd: fel brynsten: " .. tostring(got[1])) end
+  bag[5], bag[6] = 12643, nil
+  got = Icons()
+  if #got ~= 0 then table.insert(errors, "svärd: en tyngdsten ska inte erbjudas för ett svärd") end
+  weapon = 2211
+  got = Icons()
+  if got[1] ~= "/use item:12643\n/use 16" then table.insert(errors, "klubba: tyngdstenen erbjuds inte: " .. tostring(got[1])) end
+  bag[5], bag[6] = 12404, nil
+  got = Icons()
+  if #got ~= 0 then table.insert(errors, "klubba: en brynsten ska inte erbjudas för en klubba") end
+  bag[5] = nil
+  bag[5] = nil
+  GetInventoryItemLink, GetWeaponEnchantInfo = oldInv, oldW
+end
 print("--- Okända globaler som lästes ---")
 local names = {}
 for k in pairs(missingGlobals) do table.insert(names, k) end

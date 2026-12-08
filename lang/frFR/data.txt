@@ -279,3 +279,4 @@ c20f0411 = Bouclier d'eau
 cd98844b = Bouclier de foudre
 37bda3bc = Arme Langue de feu
 16e24e57 = Il y a un maître chaman ici, plus près que Forgefer.
+9601bd4a = Huile ou pierre pour arme

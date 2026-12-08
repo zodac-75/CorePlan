@@ -3148,6 +3148,42 @@ do
   ns.db.shatterUnlocked = unlocked
   ns.RefreshCampfire()
 end
+print("--- Vapenolja i buff-vakten ---")
+do
+  methods.SetAttribute = methods.SetAttribute or function(self, k, v) rawset(self, "__attr_" .. k, v) end
+  methods.GetAttribute = methods.GetAttribute or function(self, k) return rawget(self, "__attr_" .. k) end
+  local oldInv, oldW = GetInventoryItemLink, GetWeaponEnchantInfo
+  local function Icons()
+    ns.db.buffsOff = false; ns.db.shatterUnlocked = false; ns.db.buffHide = nil
+    ns.RefreshBuffWatch()
+    local out = {}
+    for i = 1, 8 do
+      local b = rawget(_G, "MagePlanBuff" .. i)
+      if b and b.__shown and b.GetAttribute and tostring(b:GetAttribute("macrotext1")):find("^/use item:") then table.insert(out, b:GetAttribute("macrotext1")) end
+    end
+    return out
+  end
+  GetWeaponEnchantInfo = function() return false, 0, 0, 0, false, 0, 0, 0 end
+  items[2210] = { "Gnarled Staff", 2, 20, "INVTYPE_2HWEAPON", 100, 2, nil, 0, 10 }
+  items[20749] = { "Brilliant Wizard Oil", 1, 45, "", 10, 0, nil, 0, 8 }
+  items[20746] = { "Lesser Wizard Oil", 1, 25, "", 10, 0, nil, 0, 8 }
+  GetInventoryItemLink = function(u, slot) if slot == 16 then return "|Hitem:2210|h[Staff]|h" end return oldInv(u, slot) end
+  local got = Icons()
+  if #got ~= 0 then table.insert(errors, "olja visas utan olja i väskan") end
+  bag[5] = 20746
+  got = Icons()
+  print("  olja: " .. table.concat(got, " | "))
+  if #got ~= 1 or got[1] ~= "/use item:20746\n/use 16" then table.insert(errors, "fel oljemakro: " .. table.concat(got, "|")) end
+  bag[6] = 20749
+  got = Icons()
+  if got[1] ~= "/use item:20749\n/use 16" then table.insert(errors, "bästa oljan väljs inte: " .. tostring(got[1])) end
+  -- Redan olja på vapnet: ingen ikon.
+  GetWeaponEnchantInfo = function() return true, 1500000, 0, 0, false, 0, 0, 0 end
+  if #Icons() ~= 0 then table.insert(errors, "olja visas fast vapnet har olja") end
+  bag[6] = nil
+  bag[5] = nil
+  GetInventoryItemLink, GetWeaponEnchantInfo = oldInv, oldW
+end
 print("--- Okända globaler som lästes ---")
 local names = {}
 for k in pairs(missingGlobals) do table.insert(names, k) end

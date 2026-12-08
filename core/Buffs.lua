@@ -630,7 +630,87 @@ local function TrackingEntry(spell)
     end,
   }
 end
+-- Weapon oils and stones: if you carry one that fits and your main hand has nothing on it
+-- (or it is running out), an icon shows; a click uses the item on the weapon. Rogues have
+-- their poisons, shamans their imbues. Item IDs, so it works in every client language.
+local OIL = {
+  wizard = { 20749, 20750, 20746, 20744 }, -- Brilliant, Wizard, Lesser, Minor
+  mana   = { 20748, 20747, 20745 },        -- Brilliant, Lesser, Minor
+  sharp  = { 18262, 12404, 7964, 2871, 2863, 2862 }, -- Elemental, Dense, Solid, Heavy, Coarse, Rough
+  weight = { 12643, 7965, 3241, 3240, 3239 },        -- Dense, Solid, Heavy, Coarse, Rough
+}
+-- Which kinds each class looks for, best first.
+local OIL_KINDS = {
+  MAGE = { "wizard", "mana" }, WARLOCK = { "wizard", "mana" },
+  PRIEST = { "mana", "wizard" }, DRUID = { "mana", "wizard" },
+  PALADIN = { "stone", "mana", "wizard" }, WARRIOR = { "stone" }, HUNTER = { "stone" },
+}
+-- Weapon subclasses a stone fits: edged take sharpening stones, blunt take weightstones.
+local EDGED = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [15] = true }
+local BLUNT = { [4] = true, [5] = true, [10] = true, [13] = true }
+
+local function MainHandKind()
+  local ok, link = pcall(GetInventoryItemLink, "player", 16)
+  if not ok or not link or (issecretvalue and issecretvalue(link)) then return nil end
+  local okI, _, _, _, _, _, _, _, _, _, _, _, classID, subID = pcall(ns.ItemInfo, link)
+  if not okI or classID ~= 2 then return nil end
+  return subID
+end
+
+local function OilWanted(sub)
+  local kinds = OIL_KINDS["@CLASS@"]
+  if not kinds then return nil end
+  local out = {}
+  for _, k in ipairs(kinds) do
+    if k == "stone" then
+      local stones = {}
+      if EDGED[sub] or sub == 13 then for _, id in ipairs(OIL.sharp) do stones[#stones + 1] = id end end
+      if BLUNT[sub] then for _, id in ipairs(OIL.weight) do stones[#stones + 1] = id end end
+      for _, id in ipairs(stones) do out[#out + 1] = id end
+    else
+      for _, id in ipairs(OIL[k]) do out[#out + 1] = id end
+    end
+  end
+  return out
+end
+
+-- The first wanted item you carry: { name, icon, macro }.
+function ns.WeaponOilFor()
+  local sub = MainHandKind()
+  if not sub then return nil end
+  local wanted = OilWanted(sub)
+  if not wanted or #wanted == 0 then return nil end
+  local have = {}
+  local num = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
+  local linkOf = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
+  if not num or not linkOf then return nil end
+  for bag = 0, 4 do
+    for slot = 1, num(bag) or 0 do
+      local link = linkOf(bag, slot)
+      local id = type(link) == "string" and not (issecretvalue and issecretvalue(link)) and tonumber(link:match("item:(%d+)"))
+      if id then have[id] = true end
+    end
+  end
+  for _, id in ipairs(wanted) do
+    if have[id] then
+      local ok, name, _, _, _, _, _, _, _, _, tex = pcall(ns.ItemInfo, id)
+      if ok and name then
+        return { name = name, icon = tex, macro = "/use item:" .. id .. "\n/use 16" }
+      end
+    end
+  end
+end
+
+local function OilEntry()
+  return {
+    spells = { "Weapon oil" }, label = { "Weapon oil or stone", "Vapenolja eller brynsten" },
+    imbue = true, warn = 120,
+    use = function() return ns.WeaponOilFor() end,
+  }
+end
+
 ns.BUFF_WATCH = ns.BUFF_WATCH or {}
+if OIL_KINDS["@CLASS@"] then table.insert(ns.BUFF_WATCH, OilEntry()) end
 table.insert(ns.BUFF_WATCH, TrackingEntry("Find Minerals"))
 table.insert(ns.BUFF_WATCH, TrackingEntry("Find Herbs"))
 

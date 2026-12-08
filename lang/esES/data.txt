@@ -279,3 +279,4 @@ c20f0411 = Escudo de agua
 cd98844b = Escudo de relámpagos
 37bda3bc = Arma Lengua de fuego
 16e24e57 = Hay un instructor de chamanes aquí, más cerca que Forjaz.
+9601bd4a = Aceite o piedra de afilar para el arma
