@@ -43,7 +43,7 @@ local FEATURES = {
   { group = "CAT_COMBAT", key = "MM_COMBATWIN", on = function() return ns.db.combatShow end, cmd = "combatwin" },
   { group = "CAT_BUFFS", key = "MM_BUFFS", on = function() return not ns.db.buffsOff end, cmd = "buffs" },
   { group = "CAT_BUFFS", key = "MM_PARTYBUFF", on = function() return not ns.db.partyBuffsOff end, cmd = "partybuffs", party = true },
-  { group = "CAT_BUFFS", key = "MM_OILDUNGEON", on = function() return ns.db.oilInstance end, cmd = "oildungeon", oil = true },
+  { group = "CAT_BUFFS", key = "MM_OILDUNGEON", on = function() return ns.db.oilInstance end, cmd = "oildungeon", oilBox = true },
   { group = "CAT_BUFFS", key = "MM_DRINK", on = function() return not ns.db.drinkOff end, cmd = "drink" },
   { group = "CAT_BUFFS", key = "MM_EAT", on = function() return not ns.db.eatBarOff end, cmd = "eatbar" },
   { group = "CAT_BUFFS", key = "MM_BANDAGE", on = function() return not ns.db.bandageBarOff end, cmd = "bandagebar" },
@@ -86,7 +86,7 @@ end
 local OIL_CLASSES = { MAGE = true, WARLOCK = true, PRIEST = true, DRUID = true, PALADIN = true, WARRIOR = true, HUNTER = true }
 if not OIL_CLASSES["@CLASS@"] then
   for i = #FEATURES, 1, -1 do
-    if FEATURES[i].oil then table.remove(FEATURES, i) end
+    if FEATURES[i].oilBox then table.remove(FEATURES, i) end
   end
 end
 
@@ -149,13 +149,19 @@ do
   FEATURES = keep
   local function push(f) if f then table.insert(FEATURES, f) end end
   push(byKey.MM_BUFFS)
-  for _, t in ipairs(own) do push(t) end
+  for _, t in ipairs(own) do
+    push(t)
+    -- "Only in dungeons and raids" sits under the weapon oil box.
+    if t.oil and byKey.MM_OILDUNGEON then byKey.MM_OILDUNGEON.indent = 32; push(byKey.MM_OILDUNGEON) end
+  end
   push(byKey.MM_PARTYBUFF)
   if byKey.MM_PARTYBUFF then for _, t in ipairs(party) do push(t) end end
   push(byKey.MM_DRINK)
   push(byKey.MM_EAT)
   push(byKey.MM_BANDAGE)
 end
+
+ns.CONFIG_FEATURES = FEATURES -- for the tests
 
 local function Group(list, group)
   local out = {}

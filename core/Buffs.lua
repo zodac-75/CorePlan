@@ -81,6 +81,7 @@ function ns.BuffWatchToggles()
     if e.needKnown and not Spells(e) then return end -- tracking you can't cast
     local key = EntryKey(e, i, party)
     table.insert(out, {
+      oil = not party and type(e.spells) == "table" and e.spells[1] == "Weapon oil" or nil,
       text = function() return EntryLabel(e, party) end,
       on = function() return not Hidden(key) end,
       toggle = function()

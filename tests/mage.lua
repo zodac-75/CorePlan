@@ -1661,6 +1661,11 @@ do
   local labels = {}
   for _, x in ipairs(t) do table.insert(labels, x.text()) end
   print("  rutor: " .. table.concat(labels, ", "))
+  local after
+  for i, f in ipairs(ns.CONFIG_FEATURES or {}) do
+    if f.oil then after = ns.CONFIG_FEATURES[i + 1] end
+  end
+  if not (after and after.key == "MM_OILDUNGEON") then table.insert(errors, "rutan 'Weapon oil only in dungeons' saknas under oljerutan i inställningarna") end
   -- Hide Arcane Intellect: with no buffs on, only the armor icon shows.
   local oldC, oldU = C_UnitAuras, UnitAura
   if C_UnitAuras then C_UnitAuras = { GetAuraDataByIndex = function() end } else UnitAura = function() end end
