@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.47
+
+- **Weapon oil by spec, or your own pick.** Shadow priests and Balance druids now get Wizard Oil first, Holy paladins Mana Oil, the other healers Mana Oil as before. Want something else? Right-click the oil icon to switch between Auto (by spec) and each kind your class can use; the tooltip shows what is picked.
+
 # AllClassPlan 0.1.46
 
 - **Weapon oil and stone reminder.** If you carry a wizard or mana oil (casters), or a sharpening stone or weightstone that fits your weapon (warriors, paladins, hunters), and your main hand has nothing on it or it is about to run out, an icon shows in the buff row. One click puts the best one you carry on your weapon. It picks sharpening stones for swords, axes and daggers and weightstones for maces and staves. Turn it off with the other buff icons in the settings. Rogues keep their poison icons, shamans their imbues.

@@ -833,6 +833,42 @@ do
   if not ok then table.insert(errors, "väskgenomgång: " .. tostring(err)) end
   bag[4] = nil
 end
+print("--- Vapenolja efter spec ---")
+do
+  methods.SetAttribute = methods.SetAttribute or function(self, k, v) rawset(self, "__attr_" .. k, v) end
+  methods.GetAttribute = methods.GetAttribute or function(self, k) return rawget(self, "__attr_" .. k) end
+  local oldInv, oldW, oldPlan = GetInventoryItemLink, GetWeaponEnchantInfo, ns.db.plan
+  items[2210] = { "Gnarled Staff", 2, 20, "INVTYPE_2HWEAPON", 100, 2, nil, 0, 10 }
+  items[20746] = { "Lesser Wizard Oil", 1, 25, "", 10, 0, nil, 0, 8 }
+  items[20747] = { "Lesser Mana Oil", 1, 25, "", 10, 0, nil, 0, 8 }
+  GetInventoryItemLink = function(u, slot) if slot == 16 then return "|Hitem:2210|h[Staff]|h" end return oldInv(u, slot) end
+  GetWeaponEnchantInfo = function() return false, 0, 0, 0, false, 0, 0, 0 end
+  bag[5], bag[6] = 20746, 20747
+  ns.db.oilPick = nil
+  ns.db.plan = "holy"; ns.ApplyPlan()
+  local o = ns.WeaponOilFor()
+  if not (o and o.macro:find("20747", 1, true)) then table.insert(errors, "holy: manaolja väljs inte: " .. tostring(o and o.macro)) end
+  ns.db.plan = "shadow"; ns.ApplyPlan()
+  o = ns.WeaponOilFor()
+  print("  shadow: " .. tostring(o and o.macro))
+  if not (o and o.macro:find("20746", 1, true)) then table.insert(errors, "shadow: wizard oil väljs inte: " .. tostring(o and o.macro)) end
+  -- Högerklick: Auto -> Mana Oil -> Wizard Oil -> Auto.
+  local e
+  for _, x in ipairs(ns.BUFF_WATCH) do if x.spells and x.spells[1] == "Weapon oil" then e = x end end
+  if not (e and e.cycle) then table.insert(errors, "oljan går inte att välja med högerklick")
+  else
+    local oldPrint = ns.Print; ns.Print = function() end
+    e.cycle()
+    o = ns.WeaponOilFor()
+    if not (o and o.macro:find("20747", 1, true)) then table.insert(errors, "valt manaolja men fick " .. tostring(o and o.macro)) end
+    e.cycle(); e.cycle()
+    if ns.db.oilPick and ns.db.oilPick.PRIEST then table.insert(errors, "högerklick kommer inte tillbaka till Auto") end
+    ns.Print = oldPrint
+  end
+  bag[5], bag[6] = nil, nil
+  ns.db.plan = oldPlan; ns.ApplyPlan()
+  GetInventoryItemLink, GetWeaponEnchantInfo = oldInv, oldW
+end
 print("--- Okända globaler som lästes ---")
 -- Divine Spirit: a trained spell in Forever, so the buff watcher reminds you of it.
 do

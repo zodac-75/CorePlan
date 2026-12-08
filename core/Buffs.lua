@@ -455,7 +455,7 @@ local function MakeButton(i)
     end
     if self.entry and self.entry.choice then
       local ok, c = pcall(self.entry.choice, self.unit or "player")
-      GameTooltip:AddLine(ns.T("BW_RIGHT_PICK", ok and c or "?"), 0.6, 0.8, 1)
+      GameTooltip:AddLine(ns.T(self.entry.pickText or "BW_RIGHT_PICK", ok and c or "?"), 0.6, 0.8, 1)
     end
     GameTooltip:Show()
   end)
@@ -639,12 +639,49 @@ local OIL = {
   sharp  = { 18262, 12404, 7964, 2871, 2863, 2862 }, -- Elemental, Dense, Solid, Heavy, Coarse, Rough
   weight = { 12643, 7965, 3241, 3240, 3239 },        -- Dense, Solid, Heavy, Coarse, Rough
 }
--- Which kinds each class looks for, best first.
+-- Which kinds each class looks for, best first, by plan: casting specs want spell power,
+-- healers mana. Right-click the icon to pick one kind yourself (ns.db.oilPick[class]).
 local OIL_KINDS = {
   MAGE = { "wizard", "mana" }, WARLOCK = { "wizard", "mana" },
   PRIEST = { "mana", "wizard" }, DRUID = { "mana", "wizard" },
   PALADIN = { "stone", "mana", "wizard" }, WARRIOR = { "stone" }, HUNTER = { "stone" },
 }
+local OIL_BY_PLAN = {
+  PRIEST = { shadow = { "wizard", "mana" } },
+  DRUID = { balance = { "wizard", "mana" } },
+  PALADIN = { holy = { "mana", "wizard" } },
+}
+local OIL_NAME = { wizard = "OIL_WIZARD", mana = "OIL_MANA", stone = "OIL_STONE" }
+
+local function OilKinds()
+  local base = OIL_KINDS["@CLASS@"]
+  if not base then return nil end
+  local pick = ns.db and ns.db.oilPick and ns.db.oilPick["@CLASS@"]
+  if pick then return { pick } end
+  local byPlan = OIL_BY_PLAN["@CLASS@"]
+  local plan = ns.PlanKey and ns.PlanKey()
+  return (byPlan and plan and byPlan[plan]) or base
+end
+
+-- Right-click: Auto, then each kind your class can use.
+local function OilCycle()
+  local base = OIL_KINDS["@CLASS@"]
+  if not base or #base < 2 then return end
+  ns.db.oilPick = ns.db.oilPick or {}
+  local cur, nxt = ns.db.oilPick["@CLASS@"], nil
+  if not cur then nxt = base[1]
+  else
+    for i, k in ipairs(base) do if k == cur then nxt = base[i + 1] end end
+  end
+  ns.db.oilPick["@CLASS@"] = nxt
+  ns.Print(ns.T("OIL_PICKED", ns.T(nxt and OIL_NAME[nxt] or "OIL_AUTO")))
+end
+
+local function OilChoice()
+  local pick = ns.db and ns.db.oilPick and ns.db.oilPick["@CLASS@"]
+  return ns.T(pick and OIL_NAME[pick] or "OIL_AUTO")
+end
+
 -- Weapon subclasses a stone fits: edged take sharpening stones, blunt take weightstones.
 local EDGED = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [15] = true }
 local BLUNT = { [4] = true, [5] = true, [10] = true, [13] = true }
@@ -658,7 +695,7 @@ local function MainHandKind()
 end
 
 local function OilWanted(sub)
-  local kinds = OIL_KINDS["@CLASS@"]
+  local kinds = OilKinds()
   if not kinds then return nil end
   local out = {}
   for _, k in ipairs(kinds) do
@@ -704,8 +741,10 @@ end
 local function OilEntry()
   return {
     spells = { "Weapon oil" }, label = { "Weapon oil or stone", "Vapenolja eller brynsten" },
-    imbue = true, warn = 120,
+    imbue = true, warn = 120, pickText = "OIL_RIGHT_PICK",
     use = function() return ns.WeaponOilFor() end,
+    cycle = (#OIL_KINDS["@CLASS@"] > 1) and OilCycle or nil,
+    choice = (#OIL_KINDS["@CLASS@"] > 1) and OilChoice or nil,
   }
 end
 
