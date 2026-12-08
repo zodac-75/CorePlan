@@ -1,6 +1,6 @@
 # AllClassPlan 0.1.47
 
-- **Weapon oil by spec, or your own pick.** Shadow priests and Balance druids now get Wizard Oil first, Holy paladins Mana Oil, the other healers Mana Oil as before. Want something else? Right-click the oil icon to switch between Auto (by spec) and each kind your class can use; the tooltip shows what is picked.
+- **Weapon oil by spec, or your own pick.** Shadow priests and Balance druids now get Wizard Oil first, Holy paladins Mana Oil, the other healers Mana Oil as before. Want something else? Right-click the oil icon to switch between Auto (by spec) and each kind you carry; the tooltip shows what is picked. If the picked oil runs out, it falls back to the next best you have.
 
 # AllClassPlan 0.1.46
 

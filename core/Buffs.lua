@@ -653,25 +653,44 @@ local OIL_BY_PLAN = {
 }
 local OIL_NAME = { wizard = "OIL_WIZARD", mana = "OIL_MANA", stone = "OIL_STONE" }
 
+local OilWanted -- below
+local BagItemIds
+
+-- Your pick first; the other kinds stay as a fallback, so the icon never vanishes just
+-- because the picked oil ran out.
 local function OilKinds()
   local base = OIL_KINDS["@CLASS@"]
   if not base then return nil end
-  local pick = ns.db and ns.db.oilPick and ns.db.oilPick["@CLASS@"]
-  if pick then return { pick } end
   local byPlan = OIL_BY_PLAN["@CLASS@"]
   local plan = ns.PlanKey and ns.PlanKey()
-  return (byPlan and plan and byPlan[plan]) or base
+  local order = (byPlan and plan and byPlan[plan]) or base
+  local pick = ns.db and ns.db.oilPick and ns.db.oilPick["@CLASS@"]
+  if not pick then return order end
+  local out = { pick }
+  for _, k in ipairs(order) do if k ~= pick then out[#out + 1] = k end end
+  return out
 end
 
--- Right-click: Auto, then each kind your class can use.
+-- Do you carry a kind that fits your weapon?
+local function Carries(kind, sub, have)
+  for _, id in ipairs(OilWanted(sub, { kind })) do if have[id] then return true end end
+  return false
+end
+
+-- Right-click: Auto, then each kind your class can use that you carry.
 local function OilCycle()
   local base = OIL_KINDS["@CLASS@"]
   if not base or #base < 2 then return end
   ns.db.oilPick = ns.db.oilPick or {}
-  local cur, nxt = ns.db.oilPick["@CLASS@"], nil
-  if not cur then nxt = base[1]
-  else
-    for i, k in ipairs(base) do if k == cur then nxt = base[i + 1] end end
+  local sub, have = ns.MainHandSub(), BagItemIds()
+  local cur = ns.db.oilPick["@CLASS@"]
+  local start = 1
+  if cur then
+    for i, k in ipairs(base) do if k == cur then start = i + 1 end end
+  end
+  local nxt
+  for i = start, #base do
+    if sub and Carries(base[i], sub, have) then nxt = base[i] break end
   end
   ns.db.oilPick["@CLASS@"] = nxt
   ns.Print(ns.T("OIL_PICKED", ns.T(nxt and OIL_NAME[nxt] or "OIL_AUTO")))
@@ -686,7 +705,7 @@ end
 local EDGED = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [15] = true }
 local BLUNT = { [4] = true, [5] = true, [10] = true, [13] = true }
 
-local function MainHandKind()
+function ns.MainHandSub()
   local ok, link = pcall(GetInventoryItemLink, "player", 16)
   if not ok or not link or (issecretvalue and issecretvalue(link)) then return nil end
   local okI, _, _, _, _, _, _, _, _, _, _, _, classID, subID = pcall(ns.ItemInfo, link)
@@ -694,8 +713,8 @@ local function MainHandKind()
   return subID
 end
 
-local function OilWanted(sub)
-  local kinds = OilKinds()
+function OilWanted(sub, kinds)
+  kinds = kinds or OilKinds()
   if not kinds then return nil end
   local out = {}
   for _, k in ipairs(kinds) do
@@ -712,15 +731,11 @@ local function OilWanted(sub)
 end
 
 -- The first wanted item you carry: { name, icon, macro }.
-function ns.WeaponOilFor()
-  local sub = MainHandKind()
-  if not sub then return nil end
-  local wanted = OilWanted(sub)
-  if not wanted or #wanted == 0 then return nil end
+function BagItemIds()
   local have = {}
   local num = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
   local linkOf = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
-  if not num or not linkOf then return nil end
+  if not num or not linkOf then return have end
   for bag = 0, 4 do
     for slot = 1, num(bag) or 0 do
       local link = linkOf(bag, slot)
@@ -728,6 +743,16 @@ function ns.WeaponOilFor()
       if id then have[id] = true end
     end
   end
+  return have
+end
+
+-- The first wanted item you carry: { name, icon, macro }.
+function ns.WeaponOilFor()
+  local sub = ns.MainHandSub()
+  if not sub then return nil end
+  local wanted = OilWanted(sub)
+  if not wanted or #wanted == 0 then return nil end
+  local have = BagItemIds()
   for _, id in ipairs(wanted) do
     if have[id] then
       local ok, name, _, _, _, _, _, _, _, _, tex = pcall(ns.ItemInfo, id)

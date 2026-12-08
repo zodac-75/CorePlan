@@ -863,6 +863,15 @@ do
     if not (o and o.macro:find("20747", 1, true)) then table.insert(errors, "valt manaolja men fick " .. tostring(o and o.macro)) end
     e.cycle(); e.cycle()
     if ns.db.oilPick and ns.db.oilPick.PRIEST then table.insert(errors, "högerklick kommer inte tillbaka till Auto") end
+    -- Only Wizard Oil in the bags: the cycle skips Mana Oil and the icon never goes away.
+    bag[6] = nil
+    e.cycle()
+    if not (ns.db.oilPick and ns.db.oilPick.PRIEST == "wizard") then table.insert(errors, "högerklick hoppar inte över olja du saknar") end
+    if not ns.WeaponOilFor() then table.insert(errors, "olje-ikonen försvann efter högerklick") end
+    ns.db.oilPick = { PRIEST = "mana" }
+    if not ns.WeaponOilFor() then table.insert(errors, "vald olja saknas: ikonen försvann i stället för att ta en annan") end
+    e.cycle(); e.cycle()
+    if ns.db.oilPick.PRIEST then table.insert(errors, "högerklick går inte tillbaka till Auto (bara wizard)") end
     ns.Print = oldPrint
   end
   bag[5], bag[6] = nil, nil
