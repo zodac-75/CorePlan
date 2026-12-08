@@ -305,7 +305,8 @@ local function Needed()
     if spell and not Hidden(EntryKey(e, idx, false)) and (not e.only or e.only()) then
       local left, dur
       if e.imbue then
-        local l = ImbueLeft(e.imbue == "off")
+        local l
+        if e.imbueLeft then local ok, v = pcall(e.imbueLeft); l = ok and v or nil else l = ImbueLeft(e.imbue == "off") end
         left = l and (l == 0 and 0 or l) or nil
       else
         local best
@@ -764,10 +765,65 @@ function ns.WeaponOilFor()
   end
 end
 
+-- WoW Forever's mage scrolls (Imbue Manablade and the like) put their own timed buff on
+-- the weapon, and an oil or stone stacks with it. The game's weapon buff check can't tell
+-- them apart, so the oil icon reads the weapon's tooltip: a timed line that isn't one of
+-- these imbues is the oil or stone.
+local MAGE_IMBUES = {
+  ["Manablade"] = true, ["Iceknife"] = true, ["Chillknife"] = true, ["Spark"] = true,
+  ["Flame"] = true, ["Lesser Flame"] = true, ["Greater Flame"] = true, ["Frostknife"] = true,
+}
+local oilTip
+local function MainHandLines()
+  local out = {}
+  if C_TooltipInfo and C_TooltipInfo.GetInventoryItem then
+    local ok, data = pcall(C_TooltipInfo.GetInventoryItem, "player", 16)
+    if ok and type(data) == "table" and data.lines then
+      for _, l in ipairs(data.lines) do
+        if type(l.leftText) == "string" and not (issecretvalue and issecretvalue(l.leftText)) then out[#out + 1] = l.leftText end
+      end
+      return out
+    end
+  end
+  if not oilTip then oilTip = CreateFrame("GameTooltip", "@ADDON@OilTip", UIParent, "GameTooltipTemplate") end
+  oilTip:SetOwner(UIParent, "ANCHOR_NONE")
+  oilTip:ClearLines()
+  if not oilTip.SetInventoryItem or not pcall(oilTip.SetInventoryItem, oilTip, "player", 16) then return out end
+  for i = 1, (oilTip:NumLines() or 0) do
+    local fs = _G["@ADDON@OilTipTextLeft" .. i]
+    local t = fs and fs:GetText()
+    if type(t) == "string" and not (issecretvalue and issecretvalue(t)) then out[#out + 1] = t end
+  end
+  oilTip:Hide()
+  return out
+end
+
+-- Seconds left on the oil or stone, 0 for none, nil when unknown.
+function ns.OilLeft()
+  local timed, other = 0, nil
+  local okL, lines = pcall(MainHandLines)
+  if okL then
+    for _, t in ipairs(lines) do
+      local name, n, unit = t:match("^(.-) %((%d+)%s*([^%)]*)%)$")
+      if name and name ~= "" and not name:find("^%(") then
+        timed = timed + 1
+        if not MAGE_IMBUES[ns.Eng and ns.Eng(name) or name] then
+          local u = unit:lower()
+          local sec = tonumber(n) * ((u:find("^s") and 1) or ((u:find("^h") or u:find("^std")) and 3600) or 60)
+          other = math.max(other or 0, sec)
+        end
+      end
+    end
+  end
+  if other then return other end
+  if timed > 0 then return 0 end -- only a mage imbue on the weapon
+  return ImbueLeft(false)
+end
+
 local function OilEntry()
   return {
     spells = { "Weapon oil" }, label = { "Weapon oil or stone", "Vapenolja eller brynsten" },
-    imbue = true, warn = 120, pickText = "OIL_RIGHT_PICK",
+    imbue = true, imbueLeft = function() return ns.OilLeft() end, warn = 120, pickText = "OIL_RIGHT_PICK",
     -- "Only in dungeons and raids": no oil nagging while you quest.
     only = function()
       if not (ns.db and ns.db.oilInstance) then return true end
@@ -884,6 +940,18 @@ ns.RegisterCommand("buffdebug", false, function()
       (not e.only or e.only()) and "yes" or "no", found and "yes" or "no",
       byName == nil and "?" or (byName > 0 and "yes" or "no"),
       (found and Outranked(e.buffs, ids, spell)) and ", higher rank from someone else (not watched until it ends)" or ""))
+  end
+  -- Weapon buffs (poisons, oils, imbues): time left and the item a click would use.
+  for _, e in ipairs(ns.BUFF_WATCH or {}) do
+    if e.imbue then
+      local left = e.imbueLeft and select(2, pcall(e.imbueLeft)) or ImbueLeft(e.imbue == "off")
+      local u = Use(e)
+      ns.Print(string.format("  %s: on the weapon %s, item %s%s", EntryLabel(e, false),
+        left == nil and "?" or (left > 0 and (math.floor(left / 60) .. " min left") or "nothing"),
+        u and u.name or "none found", e.spells and e.spells[1] == "Weapon oil" and string.format(
+          ", main hand type %s, only in dungeons %s, pick %s", tostring(ns.MainHandSub and ns.MainHandSub()),
+          ns.db.oilInstance and "yes" or "no", tostring(ns.db.oilPick and ns.db.oilPick["@CLASS@"] or "auto")) or ""))
+    end
   end
   -- Find Minerals / Find Herbs only show for the tracking you last had on (remembered here).
   ns.Print(string.format("  tracking remembered: %s", tostring(ns.db.trackSeen or "none yet (turn the tracking on once)")))

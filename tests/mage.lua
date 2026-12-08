@@ -3192,6 +3192,20 @@ do
   ns.RunCommand("oildungeon", "")
   IsInInstance = oldII
   if ns.db.oilInstance then table.insert(errors, "oildungeon slår inte av igen") end
+  -- Manablade (mage-scroll) på vapnet: spelet säger "förstärkt", men oljan saknas ändå.
+  local oldTI = C_TooltipInfo
+  C_TooltipInfo = C_TooltipInfo or {}
+  local wlines = { "Hypnotic Blade", "Main Hand", "Manablade (7 min)", "Durability 59 / 65" }
+  C_TooltipInfo.GetInventoryItem = function() local o = {} for _, t in ipairs(wlines) do o[#o + 1] = { leftText = t } end return { lines = o } end
+  GetWeaponEnchantInfo = function() return true, 420000, 0, 0, false, 0, 0, 0 end
+  if #Icons() ~= 1 then table.insert(errors, "Manablade på vapnet döljer olje-ikonen") end
+  wlines = { "Hypnotic Blade", "Manablade (7 min)", "Lesser Wizard Oil (25 min)" }
+  if #Icons() ~= 0 then table.insert(errors, "olja + Manablade: ikonen visas fast oljan sitter på") end
+  wlines = { "Hypnotic Blade", "(17.5 damage per second)", "(2) Set: whatever" }
+  GetWeaponEnchantInfo = function() return false, 0, 0, 0, false, 0, 0, 0 end
+  if #Icons() ~= 1 then table.insert(errors, "parentesrader i tooltipen räknas som olja") end
+  C_TooltipInfo.GetInventoryItem = nil
+  C_TooltipInfo = oldTI
   -- Redan olja på vapnet: ingen ikon.
   GetWeaponEnchantInfo = function() return true, 1500000, 0, 0, false, 0, 0, 0 end
   if #Icons() ~= 0 then table.insert(errors, "olja visas fast vapnet har olja") end

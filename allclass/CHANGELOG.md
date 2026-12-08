@@ -1,6 +1,8 @@
 # AllClassPlan 0.1.48
 
 - **Weapon oil only in dungeons.** Don't want the oil and stone icon while you quest? Tick "Weapon oil only in dungeons and raids" under Buffs and reminders in the settings (or type /acp oildungeon), and it only shows inside dungeons and raids.
+- **Weapon oil with a mage scroll imbue.** Imbue Manablade and the other mage scroll imbues stack with an oil, but the game reported the weapon as already buffed, so the oil icon stayed away. It now reads the weapon's tooltip and only counts the oil or stone.
+- `/acp buffdebug` now also shows the weapon buff: time left, the item a click would use and your oil settings.
 
 # AllClassPlan 0.1.47
 
