@@ -43,6 +43,7 @@ local FEATURES = {
   { group = "CAT_COMBAT", key = "MM_COMBATWIN", on = function() return ns.db.combatShow end, cmd = "combatwin" },
   { group = "CAT_BUFFS", key = "MM_BUFFS", on = function() return not ns.db.buffsOff end, cmd = "buffs" },
   { group = "CAT_BUFFS", key = "MM_PARTYBUFF", on = function() return not ns.db.partyBuffsOff end, cmd = "partybuffs", party = true },
+  { group = "CAT_BUFFS", key = "MM_OILDUNGEON", on = function() return ns.db.oilInstance end, cmd = "oildungeon", oil = true },
   { group = "CAT_BUFFS", key = "MM_DRINK", on = function() return not ns.db.drinkOff end, cmd = "drink" },
   { group = "CAT_BUFFS", key = "MM_EAT", on = function() return not ns.db.eatBarOff end, cmd = "eatbar" },
   { group = "CAT_BUFFS", key = "MM_BANDAGE", on = function() return not ns.db.bandageBarOff end, cmd = "bandagebar" },
@@ -78,6 +79,14 @@ local FEATURES = {
 if not ns.PARTY_BUFFS then
   for i = #FEATURES, 1, -1 do
     if FEATURES[i].party then table.remove(FEATURES, i) end
+  end
+end
+
+-- Only classes with a weapon oil icon get its box (Buffs.lua loads after this file).
+local OIL_CLASSES = { MAGE = true, WARLOCK = true, PRIEST = true, DRUID = true, PALADIN = true, WARRIOR = true, HUNTER = true }
+if not OIL_CLASSES["@CLASS@"] then
+  for i = #FEATURES, 1, -1 do
+    if FEATURES[i].oil then table.remove(FEATURES, i) end
   end
 end
 

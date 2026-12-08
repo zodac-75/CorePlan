@@ -569,3 +569,6 @@ OIL_AUTO = Auto (nach Spezialisierung)
 OIL_WIZARD = Zauberöl
 OIL_MANA = Manaöl
 OIL_STONE = Wetzstein oder Gewichtsstein
+MM_OILDUNGEON = Waffenöl nur in Dungeons und Raids
+OIL_DUNGEON_ON = das Waffenöl-Symbol erscheint nur in Dungeons und Raids.
+OIL_DUNGEON_OFF = das Waffenöl-Symbol erscheint überall.

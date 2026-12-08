@@ -569,3 +569,6 @@ OIL_AUTO = Auto (selon la spé)
 OIL_WIZARD = Huile de sorcier
 OIL_MANA = Huile de mana
 OIL_STONE = Pierre à aiguiser ou à lester
+MM_OILDUNGEON = Huile d'arme seulement en donjon et en raid
+OIL_DUNGEON_ON = l'icône d'huile d'arme ne s'affiche qu'en donjon et en raid.
+OIL_DUNGEON_OFF = l'icône d'huile d'arme s'affiche partout.

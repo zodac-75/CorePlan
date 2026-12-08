@@ -569,3 +569,6 @@ OIL_AUTO = Auto (según especialización)
 OIL_WIZARD = Aceite de zahorí
 OIL_MANA = Aceite de maná
 OIL_STONE = Piedra de afilar o de peso
+MM_OILDUNGEON = Aceite de arma solo en mazmorras y bandas
+OIL_DUNGEON_ON = el icono del aceite de arma solo aparece en mazmorras y bandas.
+OIL_DUNGEON_OFF = el icono del aceite de arma aparece en todas partes.

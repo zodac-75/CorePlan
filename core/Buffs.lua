@@ -767,6 +767,12 @@ local function OilEntry()
   return {
     spells = { "Weapon oil" }, label = { "Weapon oil or stone", "Vapenolja eller brynsten" },
     imbue = true, warn = 120, pickText = "OIL_RIGHT_PICK",
+    -- "Only in dungeons and raids": no oil nagging while you quest.
+    only = function()
+      if not (ns.db and ns.db.oilInstance) then return true end
+      local ok, inside, kind = pcall(IsInInstance)
+      return ok and inside and (kind == "party" or kind == "raid") or false
+    end,
     use = function() return ns.WeaponOilFor() end,
     cycle = (#OIL_KINDS["@CLASS@"] > 1) and OilCycle or nil,
     choice = (#OIL_KINDS["@CLASS@"] > 1) and OilChoice or nil,
@@ -914,6 +920,12 @@ ns.RegisterCommand("buffdebug", false, function()
   local n = 0
   for _, b in ipairs(buttons) do if b:IsShown() then n = n + 1 end end
   ns.Print("  icons shown: " .. n)
+end)
+
+ns.RegisterCommand("oildungeon", false, function()
+  ns.db.oilInstance = not ns.db.oilInstance or nil
+  ns.Print(ns.db.oilInstance and ns.T("OIL_DUNGEON_ON") or ns.T("OIL_DUNGEON_OFF"))
+  pcall(Update)
 end)
 
 ns.RegisterCommand("partybuffs", false, function()

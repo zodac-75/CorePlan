@@ -569,3 +569,6 @@ OIL_AUTO = Auto (secondo la specializzazione)
 OIL_WIZARD = Olio dello stregone
 OIL_MANA = Olio di mana
 OIL_STONE = Cote o pietra per appesantire
+MM_OILDUNGEON = Olio per arma solo in spedizioni e incursioni
+OIL_DUNGEON_ON = l'icona dell'olio per arma appare solo in spedizioni e incursioni.
+OIL_DUNGEON_OFF = l'icona dell'olio per arma appare ovunque.

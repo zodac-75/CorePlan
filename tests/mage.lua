@@ -3177,6 +3177,16 @@ do
   bag[6] = 20749
   got = Icons()
   if got[1] ~= "/use item:20749\n/use 16" then table.insert(errors, "bästa oljan väljs inte: " .. tostring(got[1])) end
+  -- Bara i dungeons: ute i världen ingen ikon, inne i en dungeon syns den.
+  local oldII = IsInInstance
+  ns.RunCommand("oildungeon", "")
+  IsInInstance = function() return false, "none" end
+  if #Icons() ~= 0 then table.insert(errors, "olja visas ute i världen fast 'bara i dungeons' är på") end
+  IsInInstance = function() return true, "party" end
+  if #Icons() ~= 1 then table.insert(errors, "olja visas inte i en dungeon") end
+  ns.RunCommand("oildungeon", "")
+  IsInInstance = oldII
+  if ns.db.oilInstance then table.insert(errors, "oildungeon slår inte av igen") end
   -- Redan olja på vapnet: ingen ikon.
   GetWeaponEnchantInfo = function() return true, 1500000, 0, 0, false, 0, 0, 0 end
   if #Icons() ~= 0 then table.insert(errors, "olja visas fast vapnet har olja") end
