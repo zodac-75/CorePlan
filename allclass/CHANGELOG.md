@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.49
+
+- **Priest: no more "train Lightwell".** Lightwell is still in WoW Forever's game files, but the priest trainers don't teach it, so the trainer list stopped suggesting it at level 40. Thanks for the report!
+
 # AllClassPlan 0.1.48
 
 - **Weapon oil only in dungeons.** Don't want the oil and stone icon while you quest? Tick "Weapon oil only in dungeons and raids" under Buffs and reminders in the settings (or type /acp oildungeon), and it only shows inside dungeons and raids.
