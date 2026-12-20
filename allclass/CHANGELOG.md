@@ -1,6 +1,6 @@
 # AllClassPlan 0.1.50
 
-- **More campfire talk.** 40 new jokes and two new lines for every class, so you hear the same line less often.
+- **Much more campfire talk.** Over 550 new lines: jokes, greetings, food and fire talk, lines for snow, rain, desert, swamp, spooky and green zones, for night, morning and evening, and 16 new lines for every class. The campfire now has over 1,000 lines, so you rarely hear the same one twice.
 
 # AllClassPlan 0.1.49
 
