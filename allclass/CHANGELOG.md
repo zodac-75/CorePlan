@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.50
+
+- **More campfire talk.** 40 new jokes and two new lines for every class, so you hear the same line less often.
+
 # AllClassPlan 0.1.49
 
 - **Priest: no more "train Lightwell".** Lightwell is still in WoW Forever's game files, but the priest trainers don't teach it, so the trainer list stopped suggesting it at level 40. Thanks for the report!
