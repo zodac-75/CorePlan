@@ -146,10 +146,9 @@ local function Stats(link)
   return s
 end
 
-function ns.ItemScore(link)
-  if not link then return 0 end
+local function ScoreStats(stats)
   local total, weights = 0, ns.STATS.weights -- follows the chosen talent plan
-  for k, v in pairs(Stats(link)) do
+  for k, v in pairs(stats) do
     local w = weights[k]
     if k == "dmgsp" then w = weights.heal and 0 or weights.sp end -- damage side of a healing + damage line
     total = total + v * (w or 0)
@@ -157,10 +156,83 @@ function ns.ItemScore(link)
   return total
 end
 
+function ns.ItemScore(link)
+  if not link then return 0 end
+  return ScoreStats(Stats(link))
+end
+
 local function Equipped(slot)
   if not GetInventoryItemLink then return nil end
   local ok, link = pcall(GetInventoryItemLink, "player", slot)
   return ok and link or nil
+end
+
+-- Set bonuses. A set piece counts for the bonuses it turns on (or off) with what you wear:
+-- wearing 1 of a 2-piece set, the second piece also brings the "(2) Set:" bonus. The bonus
+-- lines are read from the tooltip, so this works on English clients (the stat patterns are
+-- English); elsewhere set bonuses are left out as before.
+local setCache = {}
+local function SetOf(link)
+  if not link then return nil end
+  local ok, id = pcall(function() return select(16, ns.ItemInfo(link)) end)
+  if ok and type(id) == "number" and id > 0 then return id end
+end
+
+local function SetBonuses(link)
+  if setCache[link] then return setCache[link] end
+  local out = {}
+  if ns.IsEnglishClient() then
+    for _, line in ipairs(TooltipLines(link)) do
+      local n, text = line:match("^%((%d+)%) Set: (.+)$")
+      if n then
+        local st = {}
+        local heal, dmg = text:match("healing done by up to (%d+) and damage done by up to (%d+)")
+        if heal then
+          st.heal, st.dmgsp = tonumber(heal), tonumber(dmg)
+        elseif not (text:find("when fighting") or text:find("done to ") or text:find("^Chance")) then
+          for _, pat in ipairs(PATTERNS) do
+            local v = text:match(pat[1])
+            if v then st[pat[2]] = tonumber(v) or 0; break end
+          end
+        end
+        table.insert(out, { n = tonumber(n), stats = st })
+      end
+    end
+  end
+  setCache[link] = out
+  return out
+end
+
+-- Score change from set bonuses when link replaces the items in olds.
+local function SetDelta(link, olds)
+  local before, after, src = {}, {}, {}
+  for slot = 1, 18 do
+    local l = Equipped(slot)
+    local id = SetOf(l)
+    if id then
+      before[id] = (before[id] or 0) + 1
+      after[id] = (after[id] or 0) + 1
+      src[id] = src[id] or l
+    end
+  end
+  local nid = SetOf(link)
+  if nid then after[nid] = (after[nid] or 0) + 1; src[nid] = src[nid] or link end
+  for _, o in ipairs(olds) do
+    local id = SetOf(o)
+    if id and after[id] then after[id] = after[id] - 1 end
+  end
+  local delta = 0
+  for id, from in pairs(src) do
+    local b, a = before[id] or 0, after[id] or 0
+    if a ~= b then
+      for _, bonus in ipairs(SetBonuses(from)) do
+        local was, now = bonus.n <= b, bonus.n <= a
+        if now and not was then delta = delta + ScoreStats(bonus.stats)
+        elseif was and not now then delta = delta - ScoreStats(bonus.stats) end
+      end
+    end
+  end
+  return delta
 end
 
 local function IsTwoHander(link)
@@ -224,9 +296,14 @@ function ns.CompareToEquipped(link, score)
 
   local Score = score or ns.ItemScore
   local newScore = Score(link)
-  local oldScore
+  local oldScore, olds
+  local function Weaker(a, b)
+    local sa, sb = Score(a), Score(b)
+    if sa <= sb then return sa, { a } end
+    return sb, { b }
+  end
   if equipLoc == "INVTYPE_2HWEAPON" then
-    oldScore = Score(Equipped(16)) + Score(Equipped(17))
+    oldScore, olds = Score(Equipped(16)) + Score(Equipped(17)), { Equipped(16), Equipped(17) }
   elseif (equipLoc == "INVTYPE_HOLDABLE" or equipLoc == "INVTYPE_WEAPONOFFHAND" or equipLoc == "INVTYPE_SHIELD")
     and IsTwoHander(Equipped(16)) then
     return nil -- would need to swap out the two-hander as well
@@ -234,17 +311,22 @@ function ns.CompareToEquipped(link, score)
     -- Dual wielding: a one-hander can replace the weaker of the two weapons.
     local a, b = Equipped(16), Equipped(17)
     if link == a or link == b then return nil end
-    oldScore = math.min(Score(a), Score(b))
+    oldScore, olds = Weaker(a, b)
   elseif #slots == 2 then
     local a, b = Equipped(slots[1]), Equipped(slots[2])
     if link == a or link == b then return nil end
-    oldScore = math.min(Score(a), Score(b))
+    oldScore, olds = Weaker(a, b)
   else
     local cur = Equipped(slots[1])
     if link == cur then return nil end
-    oldScore = Score(cur)
+    oldScore, olds = Score(cur), { cur }
   end
-  return newScore - oldScore, minLevel
+  local diff = newScore - oldScore
+  if not score then
+    local ok, d = pcall(SetDelta, link, olds)
+    if ok and d then diff = diff + d end
+  end
+  return diff, minLevel
 end
 
 -- White gear has no stats, so the score above can't tell if it's worth wearing. Worth

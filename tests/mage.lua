@@ -262,7 +262,7 @@ function GetItemInfoMock(item)
   local d = id and items[id]
   if not d then return nil end
   -- name, link, quality, ilvl, minLevel, type, subType, stack, equipLoc, tex, sellPrice, classID, subclassID, bindType
-  return d[1], "|Hitem:" .. id .. "|h[" .. d[1] .. "]|h", d[2], d[3], d[10] or 1, "x", "y", 1, d[4], 0, d[5], d[6], d[9] or 1, d[8]
+  return d[1], "|Hitem:" .. id .. "|h[" .. d[1] .. "]|h", d[2], d[3], d[10] or 1, "x", "y", 1, d[4], 0, d[5], d[6], d[9] or 1, d[8], 0, d[11]
 end
 local counts = { [8077] = 6, [2997] = 3, [2592] = 20, [2321] = 4, [10940] = 12, [2589] = 0, [4306] = 40 }
 function GetItemCountMock(id) return counts[id] or 0 end
@@ -3212,6 +3212,33 @@ do
   bag[6] = nil
   bag[5] = nil
   GetInventoryItemLink, GetWeaponEnchantInfo = oldInv, oldW
+end
+print("--- Setbonus i uppgraderingskollen ---")
+do
+  items[6100] = { "Set Gloves", 2, 22, "INVTYPE_HAND", 400, 4, 1, 2, 1, 20, 77 }
+  items[6101] = { "Set Robe", 2, 22, "INVTYPE_CHEST", 400, 4, 1, 2, 1, 20, 77 }
+  items[6102] = { "Plain Robe", 2, 22, "INVTYPE_CHEST", 400, 4, 1, 2, 1, 20 }
+  TOOLTIP_TEXT[6100] = { "Set Gloves", "+1 Intellect", "Testset (1/2)", "(2) Set: Increases damage and healing done by magical spells and effects by up to 20." }
+  TOOLTIP_TEXT[6101] = { "Set Robe", "+1 Intellect", "Testset (1/2)", "(2) Set: Increases damage and healing done by magical spells and effects by up to 20." }
+  TOOLTIP_TEXT[6102] = { "Plain Robe", "+3 Intellect" }
+  local oldInv = GetInventoryItemLink
+  local worn = { [5] = "|Hitem:6101|h[Set Robe]|h" }
+  GetInventoryItemLink = function(_, slot) return worn[slot] end
+  local d = ns.CompareToEquipped("|Hitem:6100|h[Set Gloves]|h")
+  print("  handskar som fullbordar setet: " .. tostring(d))
+  if not (d and d > 20) then table.insert(errors, "setbonusen räknas inte när handskarna fullbordar setet: " .. tostring(d)) end
+  local p = ns.CompareToEquipped("|Hitem:6100|h[Set Gloves]|h", ns.ItemPower)
+  if p and p > 5 then table.insert(errors, "setbonus räknas i den enkla huvudstat-jämförelsen: " .. tostring(p)) end
+  -- Wearing both: swapping the robe for a plain one loses the bonus.
+  worn[10] = "|Hitem:6100|h[Set Gloves]|h"
+  d = ns.CompareToEquipped("|Hitem:6102|h[Plain Robe]|h")
+  print("  vanlig robe i stället för setroben: " .. tostring(d))
+  if not (d and d < -15) then table.insert(errors, "förlorad setbonus räknas inte: " .. tostring(d)) end
+  -- Without the rest of the set the bonus doesn't count.
+  worn = {}
+  d = ns.CompareToEquipped("|Hitem:6100|h[Set Gloves]|h")
+  if not (d and d < 5) then table.insert(errors, "setbonus räknas fast setet inte blir helt: " .. tostring(d)) end
+  GetInventoryItemLink = oldInv
 end
 print("--- Okända globaler som lästes ---")
 local names = {}
