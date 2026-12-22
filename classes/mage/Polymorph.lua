@@ -26,15 +26,46 @@ local function RankOf(spellId)
   return nil
 end
 
--- Classic combat logs often report spell ID 0, so fall back to your highest known rank.
-local function Duration(spellId)
-  local r = RankOf(spellId)
-  if not r then
-    local _, best = ns.SpellInfo("Polymorph")
-    r = RankOf(best)
-  end
-  return RANK_DURATION[r or 1] or 20
+-- Seconds per spell ID: the four ranks, and Pig / Turtle (both 50 like rank 4).
+local ID_DURATION = { [118] = 20, [12824] = 30, [12825] = 40, [12826] = 50, [28272] = 50, [28271] = 50 }
+local RANK_IDS = { 118, 12824, 12825, 12826 }
+local RANK_LEVEL = { 8, 20, 40, 60 }
+
+local function Known(id)
+  if IsPlayerSpell then local ok, k = pcall(IsPlayerSpell, id); if ok and k ~= nil then return k end end
+  if IsSpellKnown then local ok, k = pcall(IsSpellKnown, id); if ok and k ~= nil then return k end end
+  return nil
 end
+
+-- Your highest Polymorph rank: the spell book, else the rank names, else your level.
+local function BestRank()
+  local best
+  for r, id in ipairs(RANK_IDS) do
+    local k = Known(id)
+    if k then best = r end
+  end
+  if best then return best end
+  local _, id = ns.SpellInfo("Polymorph")
+  local r = RankOf(id)
+  if r then return r end
+  local lvl = UnitLevel and UnitLevel("player") or 1
+  best = 1
+  for i, l in ipairs(RANK_LEVEL) do if lvl >= l then best = i end end
+  return best
+end
+
+-- How long the sheep lasts. aura: the aura table when the game lets us read it (exact).
+-- Classic combat logs often report spell ID 0, so fall back to your highest known rank.
+local function Duration(spellId, aura)
+  if type(aura) == "table" and type(aura.duration) == "number" and not (issecretvalue and issecretvalue(aura.duration))
+      and aura.duration > 0 then
+    return aura.duration
+  end
+  if spellId and ID_DURATION[spellId] then return ID_DURATION[spellId] end
+  local r = RankOf(spellId) or BestRank()
+  return RANK_DURATION[r] or RANK_DURATION[#RANK_DURATION]
+end
+ns.PolyDuration = Duration -- for the tests
 
 local function Readable(v)
   return not (issecretvalue and issecretvalue(v))
@@ -114,9 +145,9 @@ local function OnCast(unit, _, spellId)
   -- Resisted or immune? Look at the targets a moment later.
   C_Timer.After(0.8, function()
     if seq ~= castSeq or GetTime() - lastLog < 5 then return end -- a newer cast, or the combat log handled it
-    local tok, _, unsure = FindAura(name)
+    local tok, aura, unsure = FindAura(name)
     if not tok and not unsure then return end -- readable and not there: it didn't land
-    local dur = Duration(spellId)
+    local dur = Duration(spellId, aura)
     local who
     if tok then
       local ok, n = pcall(UnitName, tok)

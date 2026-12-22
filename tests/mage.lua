@@ -3246,6 +3246,24 @@ do
   if not (d and d < 5) then table.insert(errors, "setbonus räknas fast setet inte blir helt: " .. tostring(d)) end
   GetInventoryItemLink = oldInv
 end
+print("--- Polymorph-längd per rank ---")
+do
+  local D = ns.PolyDuration
+  local function eq(a, b, what) if a ~= b then table.insert(errors, "polymorph " .. what .. ": " .. tostring(a) .. " i stället för " .. tostring(b)) end end
+  eq(D(12826), 50, "rank 4 (ID)")
+  eq(D(12824), 30, "rank 2 (ID)")
+  eq(D(28272), 50, "Pig")
+  eq(D(118, { duration = 23 }), 23, "läsbar aura vinner")
+  local oldKnown, oldLvl, oldSub = IsPlayerSpell, UnitLevel, GetSpellSubtext
+  GetSpellSubtext = function() return nil end
+  IsPlayerSpell = function(id) return id == 118 or id == 12824 or id == 12825 end
+  eq(D(0), 40, "rank 3 från spellboken (combat log-ID 0)")
+  IsPlayerSpell = nil
+  UnitLevel = function() return 44 end
+  eq(D(0), 40, "rank 3 från level 44")
+  IsPlayerSpell, UnitLevel, GetSpellSubtext = oldKnown, oldLvl, oldSub
+  print("  ok")
+end
 print("--- Okända globaler som lästes ---")
 local names = {}
 for k in pairs(missingGlobals) do table.insert(names, k) end

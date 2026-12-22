@@ -1,5 +1,6 @@
 # AllClassPlan 0.1.52
 
+- **Mage: Polymorph warning at the right time for every rank.** When the game didn't tell which rank you cast, the alert assumed rank 1 (20 seconds) and warned far too early with a higher rank. It now knows each rank and Pig/Turtle by spell ID, reads the exact time from the sheep when the game allows it, and otherwise uses your highest rank from the spell book (or your level).
 - **Fishing: Nat Pagle's four fish.** While your Fishing cap is 225, the fishing part of the crafting window lists the Artisan quest's four fish and exactly where they bite: Feralas Ahi in the Verdantis River (Feralas), Misty Reed Mahi Mahi on the Misty Reed Strand (Swamp of Sorrows), Sar'theris Striker on the Sar'theris Strand (Desolace) and Savage Coast Blue Sailfin on the Savage Coast (Stranglethorn Vale).
 
 # AllClassPlan 0.1.51
