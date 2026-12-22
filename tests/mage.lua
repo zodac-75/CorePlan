@@ -1447,6 +1447,12 @@ do
   for _, want in ipairs({ "Boiled Clams", "Heavy Wool Bandage", "Deneb Walker", "Dustwallow Marsh", "Misty Reed Strand", "Verdantis River", "Sar'theris Strand", "Savage Coast" }) do
     if not sec:find(want, 1, true) then table.insert(errors, "secondary skills: missing " .. want) end
   end
+  -- Capped at 225/225: Nat Pagle's spots, not the 225-300 zones.
+  ns.db.profCache["Fishing"] = { rank = 225, max = 225 }
+  ns.RefreshCraft()
+  local t2 = (ns.craftWindow.text.__text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+  if not t2:find("Misty Reed Strand", 1, true) then table.insert(errors, "fishing 225/225: Nat Pagle's fish missing") end
+  if t2:find("Un'Goro Crater", 1, true) then table.insert(errors, "fishing 225/225: shows the 225-300 zones before Artisan") end
   ns.db.profCache["Cooking"], ns.db.profCache["First Aid"], ns.db.profCache["Fishing"] = nil, nil, nil
   -- Ticked Fishing only, not learned: it still shows, with where to learn it.
   ns.db.secShow = { Cooking = false, ["First Aid"] = false, Fishing = true }; ns.RefreshCraft()

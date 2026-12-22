@@ -321,14 +321,16 @@ end
 local function FishSection(out)
   local skill = Header("Fishing", out)
   if not skill then return end
+  local _, maxRank = ns.GetProfSkill("Fishing")
+  -- Capped at 225: the next zones need Artisan, so the Nat Pagle quest's spots come instead.
+  local pagle = maxRank == 225 and ns.FISH_PAGLE
   for _, z in ipairs(ns.FISH_ZONES) do
-    if skill < z.to then
+    if skill < z.to and not (pagle and skill >= 225) then
       table.insert(out, { indent = 22, text = "|cffffd100" .. ns.T("GA_ZONES") .. "|r " .. ns.TxL(z.zones) })
       break
     end
   end
-  local _, maxRank = ns.GetProfSkill("Fishing")
-  if maxRank == 225 and ns.FISH_PAGLE then
+  if pagle then
     for i, l in ipairs(ns.FISH_PAGLE) do
       table.insert(out, { indent = i == 1 and 22 or 32, text = (i == 1 and "|cffffd100" or "|cffdddddd") .. ns.TxL(l) .. "|r" })
     end
