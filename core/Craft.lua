@@ -327,6 +327,12 @@ local function FishSection(out)
       break
     end
   end
+  local _, maxRank = ns.GetProfSkill("Fishing")
+  if maxRank == 225 and ns.FISH_PAGLE then
+    for i, l in ipairs(ns.FISH_PAGLE) do
+      table.insert(out, { indent = i == 1 and 22 or 32, text = (i == 1 and "|cffffd100" or "|cffdddddd") .. ns.TxL(l) .. "|r" })
+    end
+  end
   for _, g in ipairs(ns.FISH_GEAR) do
     if skill < g.to then
       table.insert(out, { indent = 22, text = "|cffaaaaaa" .. ns.TxL(g.text) .. "|r" })

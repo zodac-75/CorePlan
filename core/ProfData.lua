@@ -405,6 +405,16 @@ ns.FISH_ZONES = {
   { to = 300, zones = "Feralas, Tanaris, The Hinterlands, Un'Goro Crater, Felwood, Western Plaguelands" },
 }
 
+-- Nat Pagle, Angler Extreme (the Artisan quest): the four fish and where they bite,
+-- shown while your cap is 225. From the quest text itself.
+ns.FISH_PAGLE = {
+  { "Nat Pagle, Angler Extreme (Dustwallow Marsh): catch these four", "Nat Pagle, Angler Extreme (Dustwallow Marsh): fånga de här fyra" },
+  { "Feralas Ahi: Verdantis River, Feralas", "Feralas Ahi: Verdantis River, Feralas" },
+  { "Misty Reed Mahi Mahi: Misty Reed Strand, Swamp of Sorrows (east coast)", "Misty Reed Mahi Mahi: Misty Reed Strand, Swamp of Sorrows (östkusten)" },
+  { "Sar'theris Striker: Sar'theris Strand, Desolace (south-west coast)", "Sar'theris Striker: Sar'theris Strand, Desolace (sydvästkusten)" },
+  { "Savage Coast Blue Sailfin: Savage Coast, Stranglethorn Vale (north-west coast)", "Savage Coast Blue Sailfin: Savage Coast, Stranglethorn Vale (nordvästkusten)" },
+}
+
 -- Fishing gear by skill: up to this skill, what to use and where to buy it.
 ns.FISH_GEAR = {
   { to = 50,  text = { A = { "Fishing Pole + Shiny Bauble: Tharynn Bouden (Goldshire), Catherine Leland (Stormwind), Tansy Puddlefizz (Ironforge)", "Fishing Pole + Shiny Bauble: Tharynn Bouden (Goldshire), Catherine Leland (Stormwind), Tansy Puddlefizz (Ironforge)" },

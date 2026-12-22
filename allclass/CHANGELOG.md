@@ -1,3 +1,7 @@
+# AllClassPlan 0.1.52
+
+- **Fishing: Nat Pagle's four fish.** While your Fishing cap is 225, the fishing part of the crafting window lists the Artisan quest's four fish and exactly where they bite: Feralas Ahi in the Verdantis River (Feralas), Misty Reed Mahi Mahi on the Misty Reed Strand (Swamp of Sorrows), Sar'theris Striker on the Sar'theris Strand (Desolace) and Savage Coast Blue Sailfin on the Savage Coast (Stranglethorn Vale).
+
 # AllClassPlan 0.1.51
 
 - **Set bonuses count in the "all stats weighted" upgrade score.** A set piece now gets the bonus it would turn on with what you wear: wearing one piece of a two-piece set, the second piece also brings the "(2) Set:" bonus. Swapping out a set piece counts the bonus you'd lose. Works on English game clients (other clients leave set bonuses out as before). Thanks to Arcanak for the idea!

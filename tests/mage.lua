@@ -1444,7 +1444,7 @@ do
   local t = (ns.craftWindow.text.__text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
   local sec = t:match("Secondary skills.*") or t:match("Sekundära yrken.*") or ""
   print("--- Sekundära yrken ---\n" .. sec)
-  for _, want in ipairs({ "Boiled Clams", "Heavy Wool Bandage", "Deneb Walker", "Dustwallow Marsh" }) do
+  for _, want in ipairs({ "Boiled Clams", "Heavy Wool Bandage", "Deneb Walker", "Dustwallow Marsh", "Misty Reed Strand", "Verdantis River", "Sar'theris Strand", "Savage Coast" }) do
     if not sec:find(want, 1, true) then table.insert(errors, "secondary skills: missing " .. want) end
   end
   ns.db.profCache["Cooking"], ns.db.profCache["First Aid"], ns.db.profCache["Fishing"] = nil, nil, nil
