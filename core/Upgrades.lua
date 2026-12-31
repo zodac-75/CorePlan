@@ -53,12 +53,15 @@ local cache = {}
 
 local function TooltipLines(link)
   local out = {}
+  local function AddLine(text)
+    if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
+    -- Both the stat weights and the plain gear check expect "1078 Armor", even when shown as "1,078 Armor".
+    out[#out + 1] = text:gsub("^(%d+),(%d%d%d) Armor$", "%1%2 Armor")
+  end
   if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
     local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
     if ok and type(data) == "table" and data.lines then
-      for _, l in ipairs(data.lines) do
-        if type(l.leftText) == "string" and not (issecretvalue and issecretvalue(l.leftText)) then table.insert(out, l.leftText) end
-      end
+      for _, l in ipairs(data.lines) do AddLine(l.leftText) end
       return out
     end
   end
@@ -70,8 +73,7 @@ local function TooltipLines(link)
   scanTip:SetHyperlink(link)
   for i = 1, (scanTip:NumLines() or 0) do
     local fs = _G["@ADDON@ScanTooltipTextLeft" .. i]
-    local t = fs and fs:GetText()
-    if type(t) == "string" and not (issecretvalue and issecretvalue(t)) then table.insert(out, t) end
+    if fs then AddLine(fs:GetText()) end
   end
   scanTip:Hide()
   return out

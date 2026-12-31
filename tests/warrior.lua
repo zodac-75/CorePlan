@@ -242,6 +242,8 @@ local items = {
   [6003] = { "Future Gloves", 2, 30, "INVTYPE_HAND", 400, 4, 1, 2, 1, 30 },
   [6004] = { "Plate Chest", 2, 30, "INVTYPE_CHEST", 400, 4, 1, 2, 4, 25 },
   [6005] = { "Kite Shield", 2, 25, "INVTYPE_SHIELD", 400, 4, 1, 2, 6, 20 },
+  [6006] = { "Vile Protector", 3, 38, "INVTYPE_SHIELD", 6686, 4, 1, 1, 6 },
+  [6007] = { "Grom'gol Buckler", 2, 38, "INVTYPE_SHIELD", 5426, 4, 1, 1, 6 },
 }
 function GetItemInfoMock(item)
   local id = type(item) == "number" and item or tonumber(tostring(item):match("item:(%d+)"))
@@ -263,6 +265,8 @@ TOOLTIP_TEXT = {
   [6003] = { "Future Gloves", "Equip: Increases spell power by 12." },
   [6004] = { "Plate Chest", "300 Armor", "+10 Strength", "+8 Stamina" },
   [6005] = { "Kite Shield", "500 Armor", "10 Block", "+5 Stamina" },
+  [6006] = { "Vile Protector", "1,078 Armor", "20 Block", "+6 Strength" },
+  [6007] = { "Grom'gol Buckler", "695 Armor", "15 Block", "+2 Strength", "+3 Stamina", "+7 Spirit" },
 }
 local function ttLines(link) local id = tonumber(tostring(link):match("item:(%d+)")); return TOOLTIP_TEXT[id] or { "x" } end
 function methods:SetHyperlink(link)
@@ -685,6 +689,23 @@ print("--- Tooltip-test (uppgradering) ---") -- DEBUGUP
 for _, id in ipairs({6000, 6003, 6002, 6004, 6005}) do
   local ok, d, lvl = pcall(ns.CompareToEquipped, "|Hitem:" .. id .. "|h[x]|h")
   print("  compare", id, ok, d, lvl, "score", pcall(ns.ItemScore, "|Hitem:" .. id .. "|h[x]|h"))
+end
+-- A thousands separator must not make the equipped shield count as zero armor.
+do
+  local oldPlan, oldInv = ns.db.plan, GetInventoryItemLink
+  ns.db.plan = "prot"; ns.ApplyPlan()
+  GetInventoryItemLink = function(unit, slot)
+    if slot == 17 then return "|Hitem:6006|h[Vile Protector]|h" end
+    return oldInv(unit, slot)
+  end
+  local buckler = "|Hitem:6007|h[Grom'gol Buckler]|h"
+  local diff = ns.CompareToEquipped(buckler)
+  if not diff or math.abs(diff + 25.18) > 0.001 then
+    table.insert(errors, "Grom'gol Buckler vs Vile Protector: expected -25.18, got " .. tostring(diff))
+  end
+  if ns.PlainGearBetter(buckler) then table.insert(errors, "695 Armor ranked above 1,078 Armor") end
+  GetInventoryItemLink = oldInv
+  ns.db.plan = oldPlan; ns.ApplyPlan()
 end
 tipFor(6003, "Future Gloves"); tipFor(6002, "Leather Vest"); tipFor(6001, "Old Robe"); tipFor(6004, "Plate Chest"); tipFor(6005, "Kite Shield")
 GameTooltip.__lines = nil
