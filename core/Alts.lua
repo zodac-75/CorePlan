@@ -22,6 +22,7 @@ local function MyKey()
 end
 
 local function Now() return time and time() or 0 end
+local KnownCDName, Ready
 
 local function Me()
   local key, name, realm = MyKey()
@@ -158,6 +159,24 @@ local function ScanCooldowns()
   end
 end
 
+local CD_SET = {}
+for _, id in ipairs(CD_SPELLS) do CD_SET[id] = true end
+
+-- The key of a watched cooldown spell by its name in the client's language.
+function KnownCDName(name)
+  for _, id in ipairs(CD_SPELLS) do
+    if SpellName(id) == name then return "s" .. id end
+  end
+end
+
+-- A cooldown recipe you know that is ready now (so it's listed even before its first use).
+function Ready(c, key, name)
+  c.cds = c.cds or {}
+  local e = c.cds[key]
+  if not e then c.cds[key] = { name = name or key, ready = 0, told = true }
+  elseif e.ready > Now() then e.ready = 0; e.told = true end
+end
+
 -- The open profession window: every recipe with a cooldown.
 local function ScanTradeSkill()
   local c = Me()
@@ -172,6 +191,8 @@ local function ScanTradeSkill()
           local key = "t" .. name
           for k, e in pairs(c.cds or {}) do if e.name == name then key = k end end -- same as a spell we watch
           SetCD(c, key, name, left)
+        elseif KnownCDName(name) then
+          Ready(c, KnownCDName(name), name) -- a cooldown recipe that's ready now
         end
       end
     end
@@ -182,6 +203,9 @@ local function ScanTradeSkill()
     local okA, ids = pcall(T.GetAllRecipeIDs)
     for _, id in ipairs(okA and type(ids) == "table" and ids or {}) do
       local okC, left = pcall(T.GetRecipeCooldown, id)
+      if CD_SET[id] and not (okC and type(left) == "number" and left > 600) then
+        Ready(c, "s" .. id, SpellName(id))
+      end
       if okC and type(left) == "number" and Readable(left) and left > 600 then
         local okI, info = pcall(T.GetRecipeInfo, id)
         local name = okI and type(info) == "table" and info.name or SpellName(id)
@@ -372,11 +396,32 @@ function ns.RefreshAlts()
   win.render(out)
 end
 
+-- One line in the plan window: every character's profession cooldowns, ready ones first.
+local function CooldownLine()
+  if ns.db and ns.db.cdOff then return nil end
+  local list = {}
+  for _, c in pairs(G()) do
+    for _, e in pairs(c.cds or {}) do table.insert(list, { c = c, e = e }) end
+  end
+  if #list == 0 then return nil end
+  table.sort(list, function(a, b) return (a.e.ready or 0) < (b.e.ready or 0) end)
+  local parts = {}
+  for i = 1, math.min(3, #list) do
+    local x = list[i]
+    table.insert(parts, string.format("%s (%s) %s", x.e.name or "?", x.c.name or "?", Until(x.e.ready or 0)))
+  end
+  if #list > 3 then table.insert(parts, "+" .. (#list - 3)) end
+  return { text = "|cffffd100" .. ns.T("CD_LINE") .. "|r " .. table.concat(parts, " · "),
+    icon = "Interface\\Icons\\INV_Fabric_Moonrag_01", tip = ns.T("CD_LINE_TIP"),
+    click = function() ns.RunCommand("alts", "") end }
+end
+
 ns.RegisterModule(function()
   win = ns.MakeWindow("@ADDON@AltsFrame", 340, "altsPos", { "CENTER", "CENTER", 0, 80 })
   ns.UseRows(win, function() ns.RefreshAlts() end)
   win.closeButton:SetScript("OnClick", function() win:Hide() end)
   ns.altsWindow = win
+  if ns.AddStatusProvider then ns.AddStatusProvider(CooldownLine) end
   ns.windows = ns.windows or {}
   table.insert(ns.windows, win)
   win:Hide()

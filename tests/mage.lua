@@ -3336,6 +3336,21 @@ do
   ns.RefreshAlts()
   txt = w.text.__text or ""
   if not (txt:find("Alchy", 1, true) and txt:find("12g", 1, true)) then table.insert(errors, "altfönstret visar inte den andra karaktären") end
+  -- Classic profession window: Mooncloth known and ready (no cooldown running) is listed too.
+  local o1, o2, o3 = GetNumTradeSkills, GetTradeSkillInfo, GetTradeSkillCooldown
+  GetNumTradeSkills = function() return 1 end
+  GetTradeSkillInfo = function() return "Mooncloth", "optimal" end
+  GetTradeSkillCooldown = function() return nil end
+  local G2 = _G[AN:match("^[^_]+") .. "Global"].chars
+  for _, ch in pairs(G2) do if ch.cds then ch.cds.s18560 = nil end end
+  ns.ScanTradeSkill()
+  local listed
+  for _, ch in pairs(G2) do if ch.cds and ch.cds.s18560 and ch.cds.s18560.ready == 0 then listed = true end end
+  if not listed then table.insert(errors, "Mooncloth som är klar listas inte") end
+  ns.RefreshMain()
+  local mt = ns.mainFrame and ns.mainFrame.text.__text or ""
+  if not mt:find("Mooncloth", 1, true) then table.insert(errors, "cooldown-raden syns inte i planfönstret") end
+  GetNumTradeSkills, GetTradeSkillInfo, GetTradeSkillCooldown = o1, o2, o3
   -- The newer profession window: a recipe with a cooldown is picked up by its ID.
   local oldTS = C_TradeSkillUI
   C_TradeSkillUI = { GetAllRecipeIDs = function() return { 99001, 99002 } end,

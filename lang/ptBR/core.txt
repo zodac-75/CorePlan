@@ -605,3 +605,5 @@ BUG_HINT = Ctrl+C para copiar e cole num comentário no CurseForge.
 MM_CDPOPUP = Janela quando uma estiver pronta
 CD_POPUP_ON = recargas de profissão: uma janela aparece quando uma fica pronta.
 CD_POPUP_OFF = recargas de profissão: só mensagem no chat, sem janela.
+CD_LINE = Recargas:
+CD_LINE_TIP = Recargas de profissão de todos os seus personagens. Clique para Meus personagens.

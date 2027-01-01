@@ -605,3 +605,5 @@ BUG_HINT = Strg+C zum Kopieren, dann als Kommentar auf CurseForge einfügen.
 MM_CDPOPUP = Fenster, wenn eine bereit ist
 CD_POPUP_ON = Berufs-Abklingzeiten: Ein Fenster erscheint, wenn eine bereit ist.
 CD_POPUP_OFF = Berufs-Abklingzeiten: nur Chatnachricht, kein Fenster.
+CD_LINE = Abklingzeiten:
+CD_LINE_TIP = Berufs-Abklingzeiten auf allen Charakteren. Klicken für Meine Charaktere.

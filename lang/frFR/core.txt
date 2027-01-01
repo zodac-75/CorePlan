@@ -605,3 +605,5 @@ BUG_HINT = Ctrl+C pour copier, puis collez-le dans un commentaire sur CurseForge
 MM_CDPOPUP = Fenêtre quand l'un est prêt
 CD_POPUP_ON = temps de recharge de métier : une fenêtre s'affiche quand l'un est prêt.
 CD_POPUP_OFF = temps de recharge de métier : message dans le chat seulement, pas de fenêtre.
+CD_LINE = Temps de recharge :
+CD_LINE_TIP = Temps de recharge de métier de tous vos personnages. Cliquez pour Mes personnages.

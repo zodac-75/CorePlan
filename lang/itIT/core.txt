@@ -605,3 +605,5 @@ BUG_HINT = Ctrl+C per copiare, poi incollalo in un commento su CurseForge.
 MM_CDPOPUP = Finestra quando una è pronta
 CD_POPUP_ON = ricariche di professione: appare una finestra quando una è pronta.
 CD_POPUP_OFF = ricariche di professione: solo messaggio in chat, nessuna finestra.
+CD_LINE = Ricariche:
+CD_LINE_TIP = Ricariche di professione di tutti i tuoi personaggi. Clicca per I miei personaggi.
