@@ -3207,6 +3207,14 @@ do
   if #Icons() ~= 1 then table.insert(errors, "Manablade på vapnet döljer olje-ikonen") end
   wlines = { "Hypnotic Blade", "Manablade (7 min)", "Lesser Wizard Oil (25 min)" }
   if #Icons() ~= 0 then table.insert(errors, "olja + Manablade: ikonen visas fast oljan sitter på") end
+  -- Another client language: the imbue's name is unknown, the oil is known by its item name.
+  local oldEn = ns.IsEnglishClient
+  ns.IsEnglishClient = function() return false end
+  wlines = { "Hypnotic Blade", "Manaklinge (7 Min.)" }
+  if #Icons() ~= 1 then table.insert(errors, "annat språk: okänd mage-imbue döljer olje-ikonen") end
+  wlines = { "Hypnotic Blade", "Manaklinge (7 Min.)", "Lesser Wizard Oil (25 Min.)" }
+  if #Icons() ~= 0 then table.insert(errors, "annat språk: oljan känns inte igen på sitt namn") end
+  ns.IsEnglishClient = oldEn
   wlines = { "Hypnotic Blade", "(17.5 damage per second)", "(2) Set: whatever" }
   GetWeaponEnchantInfo = function() return false, 0, 0, 0, false, 0, 0, 0 end
   if #Icons() ~= 1 then table.insert(errors, "parentesrader i tooltipen räknas som olja") end
@@ -3221,6 +3229,7 @@ do
 end
 print("--- Setbonus i uppgraderingskollen ---")
 do
+  ITEM_MOD_SPELL_POWER = ITEM_MOD_SPELL_POWER or "Erhöht Zaubermacht um %d."
   items[6100] = { "Set Gloves", 2, 22, "INVTYPE_HAND", 400, 4, 1, 2, 1, 20, 77 }
   items[6101] = { "Set Robe", 2, 22, "INVTYPE_CHEST", 400, 4, 1, 2, 1, 20, 77 }
   items[6102] = { "Plain Robe", 2, 22, "INVTYPE_CHEST", 400, 4, 1, 2, 1, 20 }
@@ -3240,6 +3249,18 @@ do
   d = ns.CompareToEquipped("|Hitem:6102|h[Plain Robe]|h")
   print("  vanlig robe i stället för setroben: " .. tostring(d))
   if not (d and d < -15) then table.insert(errors, "förlorad setbonus räknas inte: " .. tostring(d)) end
+  -- Bonus already on ("Set: ..." without a count, "(2/2)" in the set line): losing a piece loses it.
+  TOOLTIP_TEXT[6101] = { "Set Robe", "+1 Intellect", "Testset (2/2)", "Set: Increases damage and healing done by magical spells and effects by up to 20." }
+  TOOLTIP_TEXT[6100] = TOOLTIP_TEXT[6101]
+  d = ns.CompareToEquipped("|Hitem:6102|h[Plain Robe]|h")
+  if not (d and d < -15) then table.insert(errors, "aktiv setbonus (\"Set: ...\") räknas inte bort: " .. tostring(d)) end
+  -- A bonus in another language, read with the game's own stat text.
+  TOOLTIP_TEXT[6101] = { "Set Robe", "+1 Intellect", "Testset (1/2)", "(2) Set: Erhöht Zaubermacht um 25." }
+  TOOLTIP_TEXT[6100] = TOOLTIP_TEXT[6101]
+  worn = { [5] = "|Hitem:6101|h[Set Robe]|h" }
+  d = ns.CompareToEquipped("|Hitem:6100|h[Set Gloves]|h")
+  print("  tysk setbonus via spelets text: " .. tostring(d))
+  if not (d and d > 20) then table.insert(errors, "setbonus på ett annat språk läses inte: " .. tostring(d)) end
   -- Without the rest of the set the bonus doesn't count.
   worn = {}
   d = ns.CompareToEquipped("|Hitem:6100|h[Set Gloves]|h")
@@ -3263,6 +3284,79 @@ do
   eq(D(0), 40, "rank 3 från level 44")
   IsPlayerSpell, UnitLevel, GetSpellSubtext = oldKnown, oldLvl, oldSub
   print("  ok")
+end
+print("--- Mina karaktärer, yrkes-cooldowns, reparationsvarning, felfångare ---")
+do
+  local AN = ADDON_DIR:match("([^/]+)/?$")
+  time = time or os.time
+  GetRealmName = GetRealmName or function() return "Forever" end
+  GetRealZoneText = GetRealZoneText or function() return "Elwynn Forest" end
+  local hadCS = C_Spell
+  C_Spell = C_Spell or {}
+  local oldKnown, oldCD = IsPlayerSpell, C_Spell.GetSpellCooldown
+  local nowT = GetTime()
+  IsPlayerSpell = function(id) return id == 18560 end
+  C_Spell.GetSpellCooldown = function(id)
+    if id == 18560 then return { startTime = nowT - 3600, duration = 4 * 86400 } end
+    return { startTime = 0, duration = 0 }
+  end
+  ns.RunCommand("alts", "")
+  local w = ns.altsWindow
+  local txt = w and w.text.__text or ""
+  print((txt:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")))
+  if not w or not w:IsShown() then table.insert(errors, "/acp alts öppnar inget fönster") end
+  local me
+  for k, c in pairs(_G[AN:match("^[^_]+") .. "Global"].chars or {}) do me = c end
+  if not (me and me.level and me.class == "MAGE") then table.insert(errors, "karaktären sparas inte i altlistan") end
+  if not (me and me.cds and me.cds.s18560 and me.cds.s18560.ready > time()) then table.insert(errors, "Mooncloth-cooldown sparas inte") end
+  -- Another character whose transmute is ready: one message, once.
+  _G[AN:match("^[^_]+") .. "Global"].chars["Alchy-Forever"] = { name = "Alchy", class = "PRIEST", level = 40, money = 123456,
+    cds = { t = { name = "Transmute: Arcanite", ready = time() - 5 } } }
+  local said = {}
+  local oldPrint = ns.Print
+  ns.Print = function(m) table.insert(said, m) end
+  ns.TellCooldownsReady(); ns.TellCooldownsReady()
+  ns.Print = oldPrint
+  local n = 0
+  for _, m in ipairs(said) do if m:find("Transmute: Arcanite", 1, true) and m:find("Alchy", 1, true) then n = n + 1 end end
+  if n ~= 1 then table.insert(errors, "klar-meddelandet för cooldown kom " .. n .. " gånger") end
+  ns.RefreshAlts()
+  txt = w.text.__text or ""
+  if not (txt:find("Alchy", 1, true) and txt:find("12g", 1, true)) then table.insert(errors, "altfönstret visar inte den andra karaktären") end
+  ns.RunCommand("alts", "forget alchy")
+  if _G[AN:match("^[^_]+") .. "Global"].chars["Alchy-Forever"] then table.insert(errors, "/acp alts forget glömmer inte") end
+  ns.RunCommand("alts", "")
+  IsPlayerSpell, C_Spell.GetSpellCooldown = oldKnown, oldCD
+  C_Spell = hadCS
+
+  -- Repair warning: 20% in a dungeon warns, 80% doesn't.
+  local oldII, oldGII, oldDur = IsInInstance, GetInstanceInfo, GetInventoryItemDurability
+  local pct = 20
+  GetInventoryItemDurability = function(slot) if slot == 5 then return pct, 100 end return 100, 100 end
+  IsInInstance = function() return true, "party" end
+  local inst = 1
+  GetInstanceInfo = function() return "x", "party", 1, "", 5, 0, false, inst end
+  said = {}
+  ns.Print = function(m) table.insert(said, m) end
+  ns.CheckRepair()
+  local warned = #said
+  inst = 2; pct = 80; said = {}
+  ns.CheckRepair()
+  ns.Print = oldPrint
+  if warned ~= 1 then table.insert(errors, "ingen reparationsvarning vid 20% i en dungeon") end
+  if #said ~= 0 then table.insert(errors, "reparationsvarning vid 80%") end
+  IsInInstance, GetInstanceInfo, GetInventoryItemDurability = oldII, oldGII, oldDur
+
+  -- Error catcher: an error from our files is kept, others are not.
+  debugstack = function() return "Interface/AddOns/" .. AN .. "/Buffs.lua:12: in function" end
+  ns.RecordError("Interface/AddOns/" .. AN .. "/Buffs.lua:12: attempt to index a nil value")
+  debugstack = function() return "Interface/AddOns/OtherAddon/x.lua:1" end
+  ns.RecordError("Interface/AddOns/OtherAddon/x.lua:1: boom")
+  local rep = ns.BugReport()
+  print("  " .. rep:gsub("\n", "\n  "))
+  if not rep:find("attempt to index a nil value", 1, true) then table.insert(errors, "felfångaren sparar inte vårt fel") end
+  if rep:find("boom", 1, true) then table.insert(errors, "felfångaren sparar andras fel") end
+  debugstack = nil
 end
 print("--- Okända globaler som lästes ---")
 local names = {}

@@ -799,22 +799,44 @@ local function MainHandLines()
 end
 
 -- Seconds left on the oil or stone, 0 for none, nil when unknown.
+-- The oils' and stones' names in the client's language: an oil shows on the weapon under
+-- its own name ("Lesser Wizard Oil (25 min)").
+local function OilNames()
+  local names = {}
+  for _, list in pairs(OIL) do
+    for _, id in ipairs(list) do
+      local ok, n = pcall(ns.ItemInfo, id)
+      if ok and type(n) == "string" then names[n] = true end
+    end
+  end
+  return names
+end
+
 function ns.OilLeft()
-  local timed, other = 0, nil
+  local timed, other, named = 0, nil, nil
+  local unknown = 0
   local okL, lines = pcall(MainHandLines)
+  local names = OilNames()
   if okL then
     for _, t in ipairs(lines) do
       local name, n, unit = t:match("^(.-) %((%d+)%s*([^%)]*)%)$")
       if name and name ~= "" and not name:find("^%(") then
         timed = timed + 1
-        if not MAGE_IMBUES[ns.Eng and ns.Eng(name) or name] then
-          local u = unit:lower()
-          local sec = tonumber(n) * ((u:find("^s") and 1) or ((u:find("^h") or u:find("^std")) and 3600) or 60)
+        local u = unit:lower()
+        local sec = tonumber(n) * ((u:find("^s") and 1) or ((u:find("^h") or u:find("^std")) and 3600) or 60)
+        if names[name] then
+          named = math.max(named or 0, sec)
+        elseif not MAGE_IMBUES[ns.Eng and ns.Eng(name) or name] then
           other = math.max(other or 0, sec)
+          unknown = unknown + 1
         end
       end
     end
   end
+  if named then return named end
+  -- A mage on another client language: the scroll imbues have names we don't know, so one
+  -- unknown timed line is taken as the imbue; with two, one of them is the oil.
+  if other and "@CLASS@" == "MAGE" and not ns.IsEnglishClient() and unknown < 2 then other = nil end
   if other then return other end
   if timed > 0 then return 0 end -- only a mage imbue on the weapon
   return ImbueLeft(false)

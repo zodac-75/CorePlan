@@ -1,3 +1,13 @@
+# AllClassPlan 0.1.53
+
+- **Profession cooldowns for all your characters.** Mooncloth, transmutes, Salt Shaker and any other recipe with a cooldown are remembered per character (open the profession window once to catch WoW Forever's own ones). You get a message when one is ready, on whichever character you play. Turn it off under Professions in the settings (or /acp cooldowns).
+- **My characters** (/acp alts, or the button in the quick menu and settings): every character's level, gold, professions, rested XP, where it logged out and its profession cooldowns, plus your gold on all characters. Right-click a name to forget a character.
+- **Repair warning.** Entering a dungeon or raid with gear under 30% durability gives a warning and a sound. Turn it off under Gear and bags (or /acp repairwarn).
+- **Bug reports that help.** When the addon hits a Lua error it keeps a copy and tells you once; /acp bug opens the text to copy into a comment on CurseForge. The game's own error handling (and BugSack) work as before.
+- **Set bonuses work better and in every language.** Bonuses you already have ("Set: ..." without a count) now count too, and the bonus texts are read with the game's own stat texts, so German, French and the other clients get set bonuses in the upgrade score.
+- **Weapon oil with mage scroll imbues on non-English clients.** The oil is recognised by its item name, so an unknown imbue no longer hides the oil icon.
+- **German campfire talk**: the 558 lines added in 0.1.50 are now in German too.
+
 # AllClassPlan 0.1.52
 
 - **Mage: Polymorph warning at the right time for every rank.** When the game didn't tell which rank you cast, the alert assumed rank 1 (20 seconds) and warned far too early with a higher rank. It now knows each rank and Pig/Turtle by spell ID, reads the exact time from the sheep when the game allows it, and otherwise uses your highest rank from the spell book (or your level).

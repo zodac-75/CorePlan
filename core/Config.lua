@@ -57,6 +57,8 @@ local FEATURES = {
   { group = "CAT_LEVEL", key = "MM_RANKSTD", on = function() return ns.RankStandardOn and ns.RankStandardOn() end, cmd = "rankstandard" },
   { group = "CAT_LEVEL", key = "MM_RANKCTRL", on = function() return ns.RankControllerOn and ns.RankControllerOn() end, cmd = "rankcontroller" },
   { group = "CAT_MARKS", key = "MM_MARKS", on = function() return not ns.db.marksOff end, cmd = "marks" },
+  { group = "CAT_PROFS", key = "MM_COOLDOWNS", on = function() return not ns.db.cdOff end, cmd = "cooldowns" },
+  { group = "CAT_ITEMS", key = "MM_REPAIRWARN", on = function() return not ns.db.repairWarnOff end, cmd = "repairwarn" },
   { group = "CAT_LEVEL", key = "MM_XP", on = function() return not ns.db.xpOff end, cmd = "xp" },
   { group = "CAT_LEVEL", key = "MM_ZONE", on = function() return not ns.db.zoneTipsOff end, cmd = "zonetips" },
   { group = "CAT_LEVEL", key = "MM_LZ", on = function() return not ns.db.levelZonesOff end, cmd = "levelzones" },
@@ -322,13 +324,14 @@ local TOOLS = {
   { key = "MM_PLAN", func = function() ns.ToggleMain() end },
   { key = "MM_DUNGEONS", func = function() ns.ToggleDungeons() end },
   { key = "MM_CRAFT", func = function() Run("craft") end },
+  { key = "MM_ALTS", func = function() Run("alts") end },
   { key = "MM_RANKS", func = function() Run("ranks") end },
   { key = "MM_DE", func = function() ns.ToggleBags() end },
 }
 -- Class-specific tool buttons go after the rank check.
 for i = #(ns.EXTRA_TOOLS or {}), 1, -1 do
   local t = ns.EXTRA_TOOLS[i]
-  table.insert(TOOLS, 5, { key = t.key, func = function() Run(t.cmd) end })
+  table.insert(TOOLS, 6, { key = t.key, func = function() Run(t.cmd) end })
 end
 local ACTIONS = {
   { key = "MM_ALL", func = function() Run("all") end },
@@ -714,6 +717,7 @@ local QUICK_TOOLS = {
   { key = "MM_DUNGEONS", func = function() ns.ToggleDungeons() end },
   { key = "MM_CRAFT", func = function() Run("craft") end },
   { key = "MM_DE", func = function() ns.ToggleBags() end },
+  { key = "MM_ALTS", func = function() Run("alts") end },
   { key = "QM_TRAIN", func = function() Run("train") end },
 }
 

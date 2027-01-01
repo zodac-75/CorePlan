@@ -168,38 +168,93 @@ local function Equipped(slot)
 end
 
 -- Set bonuses. A set piece counts for the bonuses it turns on (or off) with what you wear:
--- wearing 1 of a 2-piece set, the second piece also brings the "(2) Set:" bonus. The bonus
--- lines are read from the tooltip, so this works on English clients (the stat patterns are
--- English); elsewhere set bonuses are left out as before.
-local setCache = {}
+-- wearing 1 of a 2-piece set, the second piece also brings the "(2) Set:" bonus.
+-- Bonus lines come from the tooltip: "(2) Set: ..." for bonuses not reached yet and "Set: ..."
+-- for the ones already on. The line shapes and the stat texts come from the game's own
+-- strings (ITEM_SET_BONUS, ITEM_MOD_*), so every client language works for the common stats;
+-- the English stat patterns are tried as well.
+local function Pattern(fmt)
+  if type(fmt) ~= "string" or fmt == "" then return nil end
+  local s = fmt:gsub("%%c", ""):gsub("%%%d?%$?[ds]", "\1"):gsub("%s*%.$", "")
+  s = s:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+  return (s:gsub("\1", "(%%d+)"))
+end
+
+local setLine, setActive, countLine
+local function LinePatterns()
+  if setLine then return end
+  local gray = Pattern(rawget(_G, "ITEM_SET_BONUS_GRAY") or "(%d) Set: %s") or "%((%d+)%) Set: (%d+)"
+  local active = Pattern(rawget(_G, "ITEM_SET_BONUS") or "Set: %s") or "Set: (%d+)"
+  -- The text part is free text, not a number.
+  setLine = "^" .. gray:gsub("%(%%d%+%)$", "(.+)") .. "$"
+  setActive = "^" .. active:gsub("%(%%d%+%)$", "(.+)") .. "$"
+  countLine = "%((%d+)/(%d+)%)%s*$"
+end
+
+local gamePatterns
+local function GamePatterns()
+  if gamePatterns then return gamePatterns end
+  gamePatterns = {}
+  for key, stat in pairs(STAT_KEYS) do
+    local long = rawget(_G, (key:gsub("_SHORT$", "")))
+    local p = Pattern(long)
+    if p and p:find("%(%%d%+%)") then table.insert(gamePatterns, { p, stat }) end
+  end
+  -- Longer texts first, so "damage and healing" wins over "damage".
+  table.sort(gamePatterns, function(a, b) return #a[1] > #b[1] end)
+  return gamePatterns
+end
+
+local function BonusStats(text)
+  local st = {}
+  local heal, dmg = text:match("healing done by up to (%d+) and damage done by up to (%d+)")
+  if heal then
+    st.heal, st.dmgsp = tonumber(heal), tonumber(dmg)
+    return st
+  end
+  if text:find("when fighting") or text:find("done to ") or text:find("^Chance") then return st end
+  for _, pat in ipairs(PATTERNS) do
+    local v = text:match(pat[1])
+    if v then st[pat[2]] = tonumber(v) or 0; return st end
+  end
+  for _, pat in ipairs(GamePatterns()) do
+    local v = text:match(pat[1])
+    if v then st[pat[2]] = tonumber(v) or 0; return st end
+  end
+  return st
+end
+
 local function SetOf(link)
   if not link then return nil end
   local ok, id = pcall(function() return select(16, ns.ItemInfo(link)) end)
   if ok and type(id) == "number" and id > 0 then return id end
 end
 
+-- { { n = pieces needed, stats = {...} }, ... } for the set link belongs to.
 local function SetBonuses(link)
-  if setCache[link] then return setCache[link] end
-  local out = {}
-  if ns.IsEnglishClient() then
-    for _, line in ipairs(TooltipLines(link)) do
-      local n, text = line:match("^%((%d+)%) Set: (.+)$")
-      if n then
-        local st = {}
-        local heal, dmg = text:match("healing done by up to (%d+) and damage done by up to (%d+)")
-        if heal then
-          st.heal, st.dmgsp = tonumber(heal), tonumber(dmg)
-        elseif not (text:find("when fighting") or text:find("done to ") or text:find("^Chance")) then
-          for _, pat in ipairs(PATTERNS) do
-            local v = text:match(pat[1])
-            if v then st[pat[2]] = tonumber(v) or 0; break end
-          end
-        end
-        table.insert(out, { n = tonumber(n), stats = st })
+  LinePatterns()
+  local out, active, worn = {}, {}, nil
+  for _, line in ipairs(TooltipLines(link)) do
+    local n, text = line:match(setLine)
+    if n then
+      table.insert(out, { n = tonumber(n), stats = BonusStats(text) })
+    else
+      local t = line:match(setActive)
+      if t then
+        table.insert(active, { stats = BonusStats(t) })
+      elseif not worn then
+        local k = line:match(countLine)
+        if k then worn = tonumber(k) end
       end
     end
   end
-  setCache[link] = out
+  -- Bonuses already on show no piece count: they need at most what you wear now, and they
+  -- come in order, so give them the counts just below that.
+  local top = worn or #active
+  for i, a in ipairs(active) do
+    a.n = math.max(1, top - (#active - i))
+    table.insert(out, a)
+  end
   return out
 end
 
