@@ -405,6 +405,25 @@ ns.FISH_ZONES = {
   { to = 300, zones = "Feralas, Tanaris, The Hinterlands, Un'Goro Crater, Felwood, Western Plaguelands" },
 }
 
+-- Artisan Cooking and First Aid: the steps and where to get what, shown while the cap is 225.
+ns.ARTISAN_STEPS = {
+  Cooking = {
+    A = { "Artisan Cooking: \"I Know A Guy...\" from Daryl Riknussun (Ironforge) sends you to Dirge Quikcleave, Gadgetzan (Tanaris)", "Artisan Cooking: \"I Know A Guy...\" från Daryl Riknussun (Ironforge) skickar dig till Dirge Quikcleave, Gadgetzan (Tanaris)" },
+    H = { "Artisan Cooking: \"To Gadgetzan You Go!\" from Zamja (Orgrimmar) sends you to Dirge Quikcleave, Gadgetzan (Tanaris)", "Artisan Cooking: \"To Gadgetzan You Go!\" från Zamja (Orgrimmar) skickar dig till Dirge Quikcleave, Gadgetzan (Tanaris)" },
+    { "12 Giant Egg: rocs in Tanaris and Thousand Needles, hippogryphs in Feralas", "12 Giant Egg: rocs i Tanaris och Thousand Needles, hippogryfer i Feralas" },
+    { "10 Zesty Clam Meat: open the clams that makrura and coastal murlocs drop (Tanaris, Feralas, Azshara)", "10 Zesty Clam Meat: öppna musslorna från makrura och kustmurlocs (Tanaris, Feralas, Azshara)" },
+    { "20 Alterac Swiss: cheese and inn vendors, for example the innkeeper in Gadgetzan", "20 Alterac Swiss: ost- och värdshusförsäljare, till exempel värdshusvärden i Gadgetzan" },
+    { "Hand them in to Dirge (Clamlette Surprise) and he teaches you Artisan Cooking", "Lämna dem till Dirge (Clamlette Surprise) så lär han dig Artisan Cooking" },
+  },
+  ["First Aid"] = {
+    A = { "Artisan First Aid: Triage, Doctor Gustaf VanHowzen, Theramore Isle (Dustwallow Marsh)", "Artisan First Aid: Triage, Doctor Gustaf VanHowzen, Theramore Isle (Dustwallow Marsh)" },
+    H = { "Artisan First Aid: Triage, Doctor Gregory Victor, Hammerfall (Arathi Highlands)", "Artisan First Aid: Triage, Doctor Gregory Victor, Hammerfall (Arathi Highlands)" },
+    { "Needs level 35 and First Aid 225. He gives you Triage Bandages for the test", "Kräver level 35 och First Aid 225. Han ger dig Triage Bandages till testet" },
+    { "Save 15 wounded soldiers before 6 of them die: critical first, then badly injured, then injured", "Rädda 15 skadade soldater innan 6 av dem dör: kritiska först, sedan svårt skadade, sedan skadade" },
+    { "Done: Artisan First Aid, and Heavy Runecloth Bandage can be learned from him", "Klart: Artisan First Aid, och Heavy Runecloth Bandage kan läras av honom" },
+  },
+}
+
 -- Nat Pagle, Angler Extreme (the Artisan quest): the four fish and where they bite,
 -- shown while your cap is 225. From the quest text itself.
 ns.FISH_PAGLE = {

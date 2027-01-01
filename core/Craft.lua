@@ -396,6 +396,13 @@ local function Build()
     for i, p in ipairs(shown) do
       if i > 1 then table.insert(out, { gap = 4 }) end
       Section(p, out)
+      local steps = ns.ARTISAN_STEPS and ns.ARTISAN_STEPS[p]
+      local _, cap = ns.GetProfSkill(p)
+      if steps and cap == 225 then
+        local head = steps[ns.IsHorde() and "H" or "A"]
+        if head then table.insert(out, { indent = 22, text = "|cffffd100" .. ns.TxL(head) .. "|r" }) end
+        for _, l in ipairs(steps) do table.insert(out, { indent = 32, text = "|cffdddddd" .. ns.TxL(l) .. "|r" }) end
+      end
       if not ns.GetProfSkill(p) then
         table.insert(out, { indent = 22, text = "|cffaaaaaa" .. ns.T("CR_SEC_LEARN", p) .. "|r" })
       end

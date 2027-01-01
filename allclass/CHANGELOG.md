@@ -6,6 +6,7 @@
 - **Bug reports that help.** When the addon hits a Lua error it keeps a copy and tells you once; /acp bug opens the text to copy into a comment on CurseForge. The game's own error handling (and BugSack) work as before.
 - **Set bonuses work better and in every language.** Bonuses you already have ("Set: ..." without a count) now count too, and the bonus texts are read with the game's own stat texts, so German, French and the other clients get set bonuses in the upgrade score.
 - **Weapon oil with mage scroll imbues on non-English clients.** The oil is recognised by its item name, so an unknown imbue no longer hides the oil icon.
+- **Artisan Cooking and First Aid, step by step.** While your cap is 225, the crafting window lists what the Artisan quests need and where to get it: the Giant Eggs, Zesty Clam Meat and Alterac Swiss for Dirge in Gadgetzan, and how the Triage test works (for your faction).
 - **German campfire talk**: the 558 lines added in 0.1.50 are now in German too.
 
 # AllClassPlan 0.1.52

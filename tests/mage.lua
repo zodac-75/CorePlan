@@ -1447,6 +1447,16 @@ do
   for _, want in ipairs({ "Boiled Clams", "Heavy Wool Bandage", "Deneb Walker", "Dustwallow Marsh", "Misty Reed Strand", "Verdantis River", "Sar'theris Strand", "Savage Coast" }) do
     if not sec:find(want, 1, true) then table.insert(errors, "secondary skills: missing " .. want) end
   end
+  -- Cooking and First Aid at a 225 cap: the Artisan steps.
+  ns.db.profCache["Cooking"] = { rank = 220, max = 225 }
+  ns.db.profCache["First Aid"] = { rank = 225, max = 225 }
+  ns.RefreshCraft()
+  local t3 = (ns.craftWindow.text.__text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+  for _, want in ipairs({ "Zesty Clam Meat", "Alterac Swiss", "Daryl Riknussun", "Triage", "Gustaf VanHowzen" }) do
+    if not t3:find(want, 1, true) then table.insert(errors, "artisan-steg saknar " .. want) end
+  end
+  ns.db.profCache["Cooking"] = { rank = 60, max = 75 }
+  ns.db.profCache["First Aid"] = { rank = 140, max = 150 }
   -- Capped at 225/225: Nat Pagle's spots, not the 225-300 zones.
   ns.db.profCache["Fishing"] = { rank = 225, max = 225 }
   ns.RefreshCraft()
