@@ -176,7 +176,26 @@ local function ScanTradeSkill()
       end
     end
   end
+  -- Newer profession window (C_TradeSkillUI): every recipe with a cooldown.
+  local T = C_TradeSkillUI
+  if T and T.GetAllRecipeIDs and T.GetRecipeCooldown then
+    local okA, ids = pcall(T.GetAllRecipeIDs)
+    for _, id in ipairs(okA and type(ids) == "table" and ids or {}) do
+      local okC, left = pcall(T.GetRecipeCooldown, id)
+      if okC and type(left) == "number" and Readable(left) and left > 600 then
+        local okI, info = pcall(T.GetRecipeInfo, id)
+        local name = okI and type(info) == "table" and info.name or SpellName(id)
+        if name and Readable(name) then
+          local key = "s" .. id
+          for k, e in pairs(c.cds or {}) do if e.name == name then key = k end end
+          SetCD(c, key, name, left)
+        end
+      end
+    end
+  end
 end
+
+ns.ScanTradeSkill = ScanTradeSkill
 
 -- A popup in the middle of the screen: "Mooncloth is ready on Faith." with an OK button.
 -- Our own frame (no Blizzard dialog), held back while you're in combat.

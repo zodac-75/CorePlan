@@ -3336,6 +3336,18 @@ do
   ns.RefreshAlts()
   txt = w.text.__text or ""
   if not (txt:find("Alchy", 1, true) and txt:find("12g", 1, true)) then table.insert(errors, "altfönstret visar inte den andra karaktären") end
+  -- The newer profession window: a recipe with a cooldown is picked up by its ID.
+  local oldTS = C_TradeSkillUI
+  C_TradeSkillUI = { GetAllRecipeIDs = function() return { 99001, 99002 } end,
+    GetRecipeCooldown = function(id) if id == 99001 then return 3 * 86400 end return nil end,
+    GetRecipeInfo = function(id) return { name = id == 99001 and "Transmute: Forever Gem" or "Something" } end }
+  ns.ScanTradeSkill()
+  local found
+  for _, ch in pairs(_G[AN:match("^[^_]+") .. "Global"].chars) do
+    for _, cd in pairs(ch.cds or {}) do if cd.name == "Transmute: Forever Gem" then found = true end end
+  end
+  C_TradeSkillUI = oldTS
+  if not found then table.insert(errors, "cooldown från det nyare yrkesfönstret sparas inte") end
   ns.RunCommand("alts", "forget alchy")
   if _G[AN:match("^[^_]+") .. "Global"].chars["Alchy-Forever"] then table.insert(errors, "/acp alts forget glömmer inte") end
   ns.RunCommand("alts", "")
