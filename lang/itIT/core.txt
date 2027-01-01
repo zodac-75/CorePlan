@@ -602,3 +602,6 @@ BUG_NONE = Nessun errore catturato.
 BUG_TITLE = AllClassPlan: errori per una segnalazione
 BUG_CLEAR = Cancella
 BUG_HINT = Ctrl+C per copiare, poi incollalo in un commento su CurseForge.
+MM_CDPOPUP = Finestra quando una è pronta
+CD_POPUP_ON = ricariche di professione: appare una finestra quando una è pronta.
+CD_POPUP_OFF = ricariche di professione: solo messaggio in chat, nessuna finestra.

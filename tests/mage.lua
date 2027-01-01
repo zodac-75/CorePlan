@@ -3330,6 +3330,9 @@ do
   local n = 0
   for _, m in ipairs(said) do if m:find("Transmute: Arcanite", 1, true) and m:find("Alchy", 1, true) then n = n + 1 end end
   if n ~= 1 then table.insert(errors, "klar-meddelandet för cooldown kom " .. n .. " gånger") end
+  local pop = rawget(_G, AN:match("^[^_]+") .. "CooldownPopup")
+  if not (pop and pop.__shown) then table.insert(errors, "ingen popup när en cooldown är klar") end
+  if pop then pop:Hide() end
   ns.RefreshAlts()
   txt = w.text.__text or ""
   if not (txt:find("Alchy", 1, true) and txt:find("12g", 1, true)) then table.insert(errors, "altfönstret visar inte den andra karaktären") end

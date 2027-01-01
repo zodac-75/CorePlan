@@ -58,6 +58,7 @@ local FEATURES = {
   { group = "CAT_LEVEL", key = "MM_RANKCTRL", on = function() return ns.RankControllerOn and ns.RankControllerOn() end, cmd = "rankcontroller" },
   { group = "CAT_MARKS", key = "MM_MARKS", on = function() return not ns.db.marksOff end, cmd = "marks" },
   { group = "CAT_PROFS", key = "MM_COOLDOWNS", on = function() return not ns.db.cdOff end, cmd = "cooldowns" },
+  { group = "CAT_PROFS", key = "MM_CDPOPUP", on = function() return not ns.db.cdPopupOff end, cmd = "cdpopup", indent = 32 },
   { group = "CAT_ITEMS", key = "MM_REPAIRWARN", on = function() return not ns.db.repairWarnOff end, cmd = "repairwarn" },
   { group = "CAT_LEVEL", key = "MM_XP", on = function() return not ns.db.xpOff end, cmd = "xp" },
   { group = "CAT_LEVEL", key = "MM_ZONE", on = function() return not ns.db.zoneTipsOff end, cmd = "zonetips" },

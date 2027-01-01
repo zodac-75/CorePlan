@@ -178,20 +178,75 @@ local function ScanTradeSkill()
   end
 end
 
--- "Mooncloth is ready on Faith." once per cooldown, on any character.
+-- A popup in the middle of the screen: "Mooncloth is ready on Faith." with an OK button.
+-- Our own frame (no Blizzard dialog), held back while you're in combat.
+local popup, queue = nil, {}
+local function ShowNext()
+  if popup and popup:IsShown() then return end
+  if InCombatLockdown and InCombatLockdown() then return end
+  local msg = table.remove(queue, 1)
+  if not msg then return end
+  if not popup then
+    popup = CreateFrame("Frame", "@ADDON@CooldownPopup", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    popup:SetSize(340, 96)
+    popup:SetPoint("TOP", UIParent, "TOP", 0, -180)
+    popup:SetFrameStrata("DIALOG")
+    popup:EnableMouse(true)
+    popup:SetMovable(true)
+    popup:RegisterForDrag("LeftButton")
+    popup:SetScript("OnDragStart", popup.StartMoving)
+    popup:SetScript("OnDragStop", popup.StopMovingOrSizing)
+    if popup.SetBackdrop then
+      popup:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", edgeSize = 24,
+        insets = { left = 6, right = 6, top = 6, bottom = 6 } })
+    end
+    local icon = popup:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(36, 36)
+    icon:SetPoint("TOPLEFT", 16, -16)
+    icon:SetTexture("Interface\\Icons\\INV_Fabric_Moonrag_01")
+    popup.icon = icon
+    local text = popup:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    text:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, -2)
+    text:SetPoint("RIGHT", -16, 0)
+    text:SetJustifyH("LEFT")
+    popup.text = text
+    local ok = CreateFrame("Button", nil, popup, "UIPanelButtonTemplate")
+    ok:SetSize(90, 22)
+    ok:SetPoint("BOTTOM", 0, 14)
+    ok:SetText(OKAY or "OK")
+    ok:SetScript("OnClick", function() popup:Hide(); ShowNext() end)
+  end
+  popup.text:SetText(msg.text)
+  popup.icon:SetTexture(msg.icon or "Interface\\Icons\\INV_Fabric_Moonrag_01")
+  popup:Show()
+  PlaySound(SOUNDKIT and SOUNDKIT.READY_CHECK or 8960)
+end
+ns.ShowCooldownPopup = ShowNext
+
+-- "Mooncloth is ready on Faith." once per cooldown, on any character: chat, and a popup.
 local function TellReady()
   if ns.db and ns.db.cdOff then return end
   local now = Now()
   for _, c in pairs(G()) do
-    for _, e in pairs(c.cds or {}) do
+    for key, e in pairs(c.cds or {}) do
       if not e.told and e.ready > 0 and e.ready <= now then
         e.told = true
         local msg = ns.T("CD_READY", e.name or "?", c.name or "?")
         ns.Print(msg)
-        if UIErrorsFrame and UIErrorsFrame.AddMessage then UIErrorsFrame:AddMessage(msg, 0.4, 1, 0.4) end
+        if not (ns.db and ns.db.cdPopupOff) then
+          local icon
+          local id = tonumber(key:match("^s(%d+)$"))
+          if id and C_Spell and C_Spell.GetSpellTexture then
+            local ok, t = pcall(C_Spell.GetSpellTexture, id)
+            if ok and Readable(t) then icon = t end
+          end
+          table.insert(queue, { text = msg, icon = icon })
+        end
       end
     end
   end
+  ShowNext()
 end
 ns.TellCooldownsReady = TellReady
 
@@ -311,12 +366,13 @@ ns.RegisterModule(function()
   for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "PLAYER_MONEY", "PLAYER_LEVEL_UP",
     "ZONE_CHANGED_NEW_AREA", "PLAYER_UPDATE_RESTING", "SKILL_LINES_CHANGED", "TRADE_SKILL_SHOW",
     "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN",
-    "UNIT_SPELLCAST_SUCCEEDED" }) do
+    "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_REGEN_ENABLED" }) do
     pcall(ev.RegisterEvent, ev, e)
   end
   ev:SetScript("OnEvent", function(_, event, unit)
     if event == "UNIT_SPELLCAST_SUCCEEDED" and unit ~= "player" then return end
     if event == "PLAYER_LOGOUT" then pcall(Snapshot); return end
+    if event == "PLAYER_REGEN_ENABLED" then pcall(ShowNext); return end
     if event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_UPDATE" or event == "TRADE_SKILL_LIST_UPDATE" then
       ns.Debounce("altsTrade", 0.5, ScanTradeSkill)
     end
@@ -352,6 +408,11 @@ end)
 ns.RegisterCommand("cooldowns", false, function()
   ns.db.cdOff = not ns.db.cdOff or nil
   ns.Print(ns.db.cdOff and ns.T("CD_OFF") or ns.T("CD_ON"))
+end)
+
+ns.RegisterCommand("cdpopup", false, function()
+  ns.db.cdPopupOff = not ns.db.cdPopupOff or nil
+  ns.Print(ns.db.cdPopupOff and ns.T("CD_POPUP_OFF") or ns.T("CD_POPUP_ON"))
 end)
 
 ns.RegisterCommand("repairwarn", false, function()

@@ -602,3 +602,6 @@ BUG_NONE = Keine Fehler gefangen.
 BUG_TITLE = AllClassPlan: Fehler für einen Fehlerbericht
 BUG_CLEAR = Leeren
 BUG_HINT = Strg+C zum Kopieren, dann als Kommentar auf CurseForge einfügen.
+MM_CDPOPUP = Fenster, wenn eine bereit ist
+CD_POPUP_ON = Berufs-Abklingzeiten: Ein Fenster erscheint, wenn eine bereit ist.
+CD_POPUP_OFF = Berufs-Abklingzeiten: nur Chatnachricht, kein Fenster.
